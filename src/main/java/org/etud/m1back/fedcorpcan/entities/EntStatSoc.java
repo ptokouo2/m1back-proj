@@ -25,10 +25,10 @@ public class EntStatSoc {
 	private String id;
 
 	@Column(name = "stat", nullable = false, length = 20)
-	private String statutSociete;
+	private String statut;
 
 	@Column(name = "stat_dtl", length = 50)
-	private String detailsStatut;
+	private String details;
 	
 	@PrePersist
 	public void prePersist() {

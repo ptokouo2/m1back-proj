@@ -1,0 +1,69 @@
+package org.etud.m1back.fedcorpcan.service;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.etud.m1back.fedcorpcan.dao.VilleDao;
+import org.etud.m1back.fedcorpcan.entities.EntVille;
+import org.etud.m1back.fedcorpcan.util.Consts;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+@Service
+public class VilleServ {
+
+	@Autowired VilleDao dao;
+	
+	public List<EntVille> rechercherTout() {
+		return dao.rechercherTout();
+	}
+	
+	public List<EntVille> rechercherParProvince(String province) {
+		return dao.rechercherParProvince(province);
+	}
+	
+	public List<EntVille> rechercherParPays(String pays) {
+		return dao.rechercherParPays(pays);
+	}
+
+	public Optional<EntVille> rechercherParId(String id) {
+		return dao.rechercherParId(id);
+	}
+	
+	public EntVille creer(EntVille ent) {
+		
+		if(!dao.rechercherParVilleEtPays(ent.getVille(), ent.getPays()).isEmpty()) {
+			throw new RuntimeException(Consts.ENTITE_EXISTS);
+		}
+		
+		return dao.sauvegarder(ent);
+	}
+	
+	public EntVille modifier(String id, EntVille ent) {
+		
+		Optional<EntVille> entOpt = dao.rechercherParId(id);
+		
+		if(!entOpt.isPresent()) {
+			throw new RuntimeException(Consts.ENTITE_NOT_EXISTS);
+		}
+		
+		EntVille entSauv = entOpt.get();
+		
+		entSauv.setVille(ent.getVille());
+		entSauv.setProvince(ent.getProvince());
+		entSauv.setPays(ent.getPays());
+		
+		return dao.sauvegarder(entSauv);
+	}
+	
+	public EntVille supprimer(String id) {
+		
+		Optional<EntVille> entOpt = dao.rechercherParId(id);
+		
+		if(!entOpt.isPresent()) {
+			throw new RuntimeException(Consts.ENTITE_NOT_EXISTS);
+		}
+		
+		return dao.supprimer(entOpt.get());
+	}
+}

@@ -4,11 +4,11 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import lombok.Data;
-import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
 
-@Data
-@EqualsAndHashCode
+@Getter
+@Setter
 public class RegLeg {
 	
 	@Size(max = 36, message = "_key max: 36")
@@ -18,5 +18,5 @@ public class RegLeg {
 	@Size(max = 150, message = "regime max: 150")
 	@NotBlank(message = "champ requis: regime")
 	@JsonProperty("regime")
-	private String regime;	
+	private String regime;
 }

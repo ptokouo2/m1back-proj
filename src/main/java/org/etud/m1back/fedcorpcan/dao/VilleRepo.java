@@ -1,0 +1,16 @@
+package org.etud.m1back.fedcorpcan.dao;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.etud.m1back.fedcorpcan.entities.EntVille;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface VilleRepo extends JpaRepository<EntVille, String>{
+
+	public List<EntVille> findAll();
+	public Optional<EntVille> findById(String id);
+	public List<EntVille> findByProvince(String province);
+	public List<EntVille> findByPays(String pays);
+	public List<EntVille> findByVilleAndPays(String ville, String pays);
+}
