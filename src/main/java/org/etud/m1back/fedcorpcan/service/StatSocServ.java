@@ -24,7 +24,7 @@ public class StatSocServ {
 	
 	public EntStatSoc creer(EntStatSoc ent) {
 		
-		if(!dao.rechercherParStatutEtDetails(ent.getStatut(), ent.getDetails()).isEmpty()) {
+		if(dao.rechercherParStatutEtDetails(ent.getStatut(), ent.getDetails()).isPresent()) {
 			throw new RuntimeException(Consts.ENTITE_EXISTS);
 		}
 		
@@ -39,6 +39,12 @@ public class StatSocServ {
 			throw new RuntimeException(Consts.ENTITE_NOT_EXISTS);
 		}
 		
+		Optional<EntStatSoc> resultat = dao.rechercherParStatutEtDetails(ent.getStatut(), ent.getDetails());
+		
+		if(resultat.isPresent() && !resultat.get().getId().equals(id)) {
+			throw new RuntimeException(Consts.ENTITE_EXISTS);
+		}
+
 		EntStatSoc entSauv = entOpt.get();
 		
 		entSauv.setStatut(ent.getStatut());

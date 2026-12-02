@@ -10,12 +10,11 @@ public class Consts {
 	public static final class SEC {
 		public static final String ROLE_PAR_DEFAUT_API = "ROLE_ACCESS_API",
 				TOKEN_PROP = "${api.auth.token}",
+				SECURITE_API_EXCLUS_PROP = "${securite.api.urls-exclus}",
 				AUTH = "Authorization",
 				TOKEN_PREFIX = "Bearer";
 				
 	}
-	
-	
 	
 	static { }
 }

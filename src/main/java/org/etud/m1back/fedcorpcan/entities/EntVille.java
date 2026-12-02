@@ -1,5 +1,6 @@
 package org.etud.m1back.fedcorpcan.entities;
 
+import java.util.Objects;
 import java.util.UUID;
 
 import jakarta.persistence.Column;
@@ -37,5 +38,28 @@ public class EntVille {
 	public void prePersist() {
 		
 		this.id = UUID.randomUUID().toString();
+	}
+
+	public EntVille(String ville, String province, String pays) {
+		this.ville = ville;
+		this.province = province;
+		this.pays = pays;
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(pays, ville);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		EntVille other = (EntVille) obj;
+		return Objects.equals(pays, other.pays) && Objects.equals(ville, other.ville);
 	}
 }

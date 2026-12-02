@@ -1,0 +1,65 @@
+package org.etud.m1back.fedcorpcan.api;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.etud.m1back.fedcorpcan.util.Consts;
+import org.etud.m1back.fedcorpcan.util.ValidatorDate;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Size;
+import lombok.Getter;
+
+@Getter
+public class SearchParamSociete {
+	
+	@Size(max = 20, message = "numero societe max: 20")
+	@JsonProperty("num_societe")
+	private String numSociete;
+
+	@Size(max = 20, message = "numero entreprise max: 20")
+	@JsonProperty("num_entreprise")
+	private String numEntreprise;
+
+	@Size(max = 255, message = "denomination max: 255")
+	@JsonProperty("denomination")
+	private String denomination;
+	
+	@ValidatorDate(format = Consts.DATE_FORMAT, beforeToday = true, canBeNull = true, message = "date anniversaire non valid: doit etre aaaa-mm-jj")
+	@JsonProperty("date_anniversaire")
+	private String dateAnniversaire;
+	
+	@Digits(integer = 4, fraction = 0)
+	@JsonProperty("annee_dernier_depot")
+	private Integer anneeDernierDepot;
+	
+	@ValidatorDate(format = Consts.DATE_FORMAT, beforeToday = true, canBeNull = true, message = "date derniere assemblee non valid: doit etre aaaa-mm-jj")
+	@JsonProperty("date_dernier_assemblee")
+	private String dateDerniereAssemblee;
+
+	@Size(max = 255, message = "rue max: 255")
+	@JsonProperty("rue")
+	private String rue;
+	
+	@Size(max = 255, message = "complement rue max: 255")
+	@JsonProperty("complement_rue")
+	private String complementRue;
+	
+	@Size(max = 20, message = "code postal max: 20")
+	@JsonProperty("code_postal")
+	private String codePostal;
+	
+	@JsonProperty("statut_societe")
+	private StatSoc statusSociete;
+	
+	@JsonProperty("regime_legislatif")
+	private RegLeg regimeLegislatif;
+	
+	@JsonProperty("ville")
+	private Ville ville;
+	
+	@JsonProperty("statistiques")
+	private List<String> statistiques = new ArrayList<String>();
+}

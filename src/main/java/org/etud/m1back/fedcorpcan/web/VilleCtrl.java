@@ -57,7 +57,7 @@ public class VilleCtrl {
 	}
 
 	@GetMapping(value = "search", params = "pays")
-	public ResponseEntity<List<Ville>> rechercherParPays(@RequestParam String pays) {
+	public ResponseEntity<List<Ville>> rechercherParPays(@NotBlank @RequestParam String pays) {
 		
 		return new ResponseEntity<List<Ville>>(
 				service.rechercherParPays(pays).stream().map(ApiConvert.villeDEConverter).collect(Collectors.toList()),				
@@ -65,7 +65,7 @@ public class VilleCtrl {
 	}
 
 	@PostMapping
-	public ResponseEntity<Ville> createAccount(@Valid @RequestBody Ville p) {
+	public ResponseEntity<Ville> creer(@Valid @RequestBody Ville p) {
 		
 		return new ResponseEntity<Ville>(			
 				ApiConvert.villeDEConverter.apply(service.creer(ApiConvert.villeConverter.apply(p))), 

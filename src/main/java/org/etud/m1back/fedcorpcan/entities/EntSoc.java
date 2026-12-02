@@ -41,7 +41,7 @@ public class EntSoc {
 	private LocalDate dateAnniversaire;
 	
 	@Column(name = "ann_der_dep", columnDefinition = "SMALLINT")
-	private int anneeDernierDepot;
+	private Integer anneeDernierDepot;
 	
 	@Column(name = "dat_der_ass_ann", columnDefinition = "DATE")
 	private LocalDate dateDerniereAssemblee;
@@ -57,7 +57,7 @@ public class EntSoc {
 	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "id_stat_soc", nullable = false)
-	private EntStatSoc statusSociete;
+	private EntStatSoc statutSociete;
 	
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "id_reg_leg", nullable = false)

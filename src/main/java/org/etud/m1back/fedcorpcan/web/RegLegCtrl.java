@@ -43,12 +43,12 @@ public class RegLegCtrl {
 	public ResponseEntity<RegLeg> rechercherParId(@NotBlank @PathVariable String uuid) {
 		
 		return new ResponseEntity<RegLeg>(
-				service.rechercherParId(uuid).map(ApiConvert.regLegDEConverter).orElse(null),				
+				service.rechercherParId(uuid).map(ApiConvert.regLegDEConverter).orElse(null),
 						HttpStatus.OK);
 	}
 	
 	@PostMapping
-	public ResponseEntity<RegLeg> createAccount(@Valid @RequestBody RegLeg p) {
+	public ResponseEntity<RegLeg> creer(@Valid @RequestBody RegLeg p) {
 		
 		return new ResponseEntity<RegLeg>(			
 				ApiConvert.regLegDEConverter.apply(service.creer(ApiConvert.regLegConverter.apply(p))), 

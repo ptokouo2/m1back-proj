@@ -24,7 +24,7 @@ public class RegLegServ {
 	
 	public EntRegLeg creer(EntRegLeg ent) {
 		
-		if(!dao.rechercherParRegimeLegislatif(ent.getRegimeLegislatif()).isEmpty()) {
+		if(dao.rechercherParRegimeLegislatif(ent.getRegimeLegislatif()).isPresent()) {
 			throw new RuntimeException(Consts.ENTITE_EXISTS);
 		}
 		
@@ -37,6 +37,12 @@ public class RegLegServ {
 		
 		if(!entOpt.isPresent()) {
 			throw new RuntimeException(Consts.ENTITE_NOT_EXISTS);
+		}
+		
+		Optional<EntRegLeg> resultat = dao.rechercherParRegimeLegislatif(ent.getRegimeLegislatif());
+		
+		if(resultat.isPresent() && !resultat.get().getId().equals(id)) {
+			throw new RuntimeException(Consts.ENTITE_EXISTS);
 		}
 		
 		EntRegLeg entSauv = entOpt.get();

@@ -1,5 +1,6 @@
 package org.etud.m1back.fedcorpcan.entities;
 
+import java.util.Objects;
 import java.util.UUID;
 
 import jakarta.persistence.Column;
@@ -34,5 +35,27 @@ public class EntStatSoc {
 	public void prePersist() {
 		
 		this.id = UUID.randomUUID().toString();
+	}
+
+	public EntStatSoc(String statut, String details) {
+		this.statut = statut;
+		this.details = details;
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(details, statut);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		EntStatSoc other = (EntStatSoc) obj;
+		return Objects.equals(details, other.details) && Objects.equals(statut, other.statut);
 	}
 }

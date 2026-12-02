@@ -48,7 +48,7 @@ public class StatSocCtrl {
 	}
 	
 	@PostMapping
-	public ResponseEntity<StatSoc> createAccount(@Valid @RequestBody StatSoc p) {
+	public ResponseEntity<StatSoc> creer(@Valid @RequestBody StatSoc p) {
 		
 		return new ResponseEntity<StatSoc>(			
 				ApiConvert.statSocDEConverter.apply(service.creer(ApiConvert.statSocConverter.apply(p))), 

@@ -2,6 +2,7 @@ package org.etud.m1back.fedcorpcan.dao;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.etud.m1back.fedcorpcan.entities.EntVille;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,10 +25,16 @@ public class VilleDao {
 		return repo.saveAndFlush(ent);
 	}
 
-	public List<EntVille> rechercherParVilleEtPays(String ville, String pays) {
-		return repo.findByVilleAndPays(ville, pays);
+	public Optional<EntVille> rechercherParVilleProvincePays(String ville, String province, String pays) {
+		List<EntVille> results = repo.findByVilleAndProvinceAndPays(ville, province, pays);
+		return results.isEmpty() ? Optional.empty() : Optional.of(results.get(0));
 	}
 	
+	public Optional<EntVille> rechercherParVillePays(String ville, String pays) {
+		List<EntVille> results = repo.findByVilleAndPays(ville, pays);
+		return results.isEmpty() ? Optional.empty() : Optional.of(results.get(0));
+	}
+
 	public List<EntVille> rechercherParProvince(String province) {
 		return repo.findByProvince(province);
 	}
@@ -39,5 +46,9 @@ public class VilleDao {
 	public EntVille supprimer(EntVille ent) {
 		repo.delete(ent);
 		return ent;
+	}
+
+	public List<EntVille> enregistrerTout(Set<EntVille> liste) {
+		return repo.saveAll(liste);
 	}
 }

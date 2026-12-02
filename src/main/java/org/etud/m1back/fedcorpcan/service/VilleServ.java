@@ -32,7 +32,7 @@ public class VilleServ {
 	
 	public EntVille creer(EntVille ent) {
 		
-		if(!dao.rechercherParVilleEtPays(ent.getVille(), ent.getPays()).isEmpty()) {
+		if(dao.rechercherParVillePays(ent.getVille(), ent.getPays()).isPresent()) {
 			throw new RuntimeException(Consts.ENTITE_EXISTS);
 		}
 		
@@ -45,8 +45,14 @@ public class VilleServ {
 		
 		if(!entOpt.isPresent()) {
 			throw new RuntimeException(Consts.ENTITE_NOT_EXISTS);
-		}
+		}	
 		
+		Optional<EntVille> resultat = dao.rechercherParVillePays(ent.getVille(), ent.getPays());		
+		
+		if(resultat.isPresent() && !resultat.get().getId().equals(id)) {
+			throw new RuntimeException(Consts.ENTITE_EXISTS);
+		}
+
 		EntVille entSauv = entOpt.get();
 		
 		entSauv.setVille(ent.getVille());

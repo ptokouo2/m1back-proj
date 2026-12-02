@@ -2,6 +2,7 @@ package org.etud.m1back.fedcorpcan.dao;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.etud.m1back.fedcorpcan.entities.EntRegLeg;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,12 +25,17 @@ public class RegLegDao {
 		return repo.saveAndFlush(ent);
 	}
 
-	public List<EntRegLeg> rechercherParRegimeLegislatif(String regimeLegislatif) {
-		return repo.findByRegimeLegislatif(regimeLegislatif);
+	public Optional<EntRegLeg> rechercherParRegimeLegislatif(String regimeLegislatif) {
+		List<EntRegLeg> results = repo.findByRegimeLegislatif(regimeLegislatif);
+		return results.isEmpty() ? Optional.empty() : Optional.of(results.get(0));
 	}
 
 	public EntRegLeg supprimer(EntRegLeg ent) {
 		repo.delete(ent);
 		return ent;
+	}
+
+	public List<EntRegLeg> enregistrerTout(Set<EntRegLeg> liste) {
+		return repo.saveAll(liste);
 	}
 }

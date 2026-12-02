@@ -1,0 +1,66 @@
+package org.etud.m1back.fedcorpcan.dao;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+import org.etud.m1back.fedcorpcan.entities.EntSoc;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Example;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public class SocDao {
+
+	@Autowired SocRepo repo;
+	
+	public Optional<EntSoc> rechercherParId(String id) {
+		return  repo.findById(id);
+	}
+	
+	public Optional<EntSoc> rechercherParNom(String nom) {
+		List<EntSoc> results = repo.findByDenomination(nom);
+		return results.isEmpty() ? Optional.empty() : Optional.of(results.get(0));
+	}
+	
+	public Optional<EntSoc> rechercherParNumeros(String numSociete, String numEntreprise) {
+		List<EntSoc> results = repo.findByNumSocieteOrNumEntreprise(numSociete, numEntreprise);
+		return results.isEmpty() ? Optional.empty() : Optional.of(results.get(0));
+	}
+	
+	public Optional<EntSoc> rechercherParNomOUNumeros(String nom, String numSociete, String numEntreprise) {
+		List<EntSoc> results = repo.findByDenominationOrNumSocieteOrNumEntreprise(nom, numSociete, numEntreprise);
+		return results.isEmpty() ? Optional.empty() : Optional.of(results.get(0));
+	}
+	
+	public List<EntSoc> recherherParRegimeLegislatif(String regime) {
+		return repo.findByRegimeLegislatifRegimeLegislatif(regime);
+	}
+	
+	public List<EntSoc> rechercherParStatut(String statut, String details) {
+		return details == null 
+				? repo.findByStatutSocieteStatut(statut)
+				: repo.findByStatutSocieteStatutAndStatutSocieteDetails(statut, details);
+	}
+	
+	public List<EntSoc> rechercherParLocalisation(String ville, String province, String pays) {
+		return repo.findByVilleVilleOrVilleProvinceOrVillePays(ville, province, pays);
+	}
+	
+	public List<EntSoc> rechercherParCriteres(EntSoc criteres) {
+		return repo.findAll(Example.of(criteres));
+	}
+	
+	public EntSoc sauvegarder(EntSoc ent) {		
+		return repo.saveAndFlush(ent);
+	}
+
+	public EntSoc supprimer(EntSoc ent) {
+		repo.delete(ent);
+		return ent;
+	}
+
+	public List<EntSoc> enregistrerTout(Set<EntSoc> liste) {
+		return repo.saveAll(liste);
+	}
+}
