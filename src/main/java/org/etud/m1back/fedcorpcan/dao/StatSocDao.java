@@ -37,5 +37,10 @@ public class StatSocDao {
 
 	public List<EntStatSoc> enregistrerTout(Set<EntStatSoc> liste) {
 		return repo.saveAll(liste);
+	}	
+	
+	public void supprimerTout() {
+		repo.deleteAll();
 	}
+
 }

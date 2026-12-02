@@ -1,7 +1,5 @@
 package org.etud.m1back.fedcorpcan.util;
 
-import lombok.Getter;
-
 public enum EnumStatistiques { 
 	
 	REGIME_LEG("Statistiques par Regime legislatif"), 
@@ -10,8 +8,11 @@ public enum EnumStatistiques {
 	PROVINCE("Statistiques par Province"),
 	PAYS("Statistiques par Pays");
 	
-	@Getter
 	private String titre;
+	
+	public String getTitre() {
+		return titre;
+	}
 	
 	private EnumStatistiques(String titre) {
 		this.titre = titre;

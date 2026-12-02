@@ -38,4 +38,8 @@ public class RegLegDao {
 	public List<EntRegLeg> enregistrerTout(Set<EntRegLeg> liste) {
 		return repo.saveAll(liste);
 	}
+
+	public void supprimerTout() {
+		repo.deleteAll();
+	}
 }

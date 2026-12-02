@@ -10,11 +10,7 @@ import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
-import lombok.Getter;
-import lombok.Setter;
 
-@Getter
-@Setter
 public class Soc {
 	
 	@Size(max = 36, message = "_key max: 36")
@@ -27,7 +23,6 @@ public class Soc {
 	private String numSociete;
 
 	@Size(max = 20, message = "numero entreprise max: 20")
-	@NotBlank(message = "champ requis: numero entreprise")
 	@JsonProperty("num_entreprise")
 	private String numEntreprise;
 
@@ -69,4 +64,108 @@ public class Soc {
 	
 	@JsonProperty("ville")
 	private @Valid Ville ville;
+
+	public String getUuid() {
+		return uuid;
+	}
+
+	public void setUuid(String uuid) {
+		this.uuid = uuid;
+	}
+
+	public String getNumSociete() {
+		return numSociete;
+	}
+
+	public void setNumSociete(String numSociete) {
+		this.numSociete = numSociete;
+	}
+
+	public String getNumEntreprise() {
+		return numEntreprise;
+	}
+
+	public void setNumEntreprise(String numEntreprise) {
+		this.numEntreprise = numEntreprise;
+	}
+
+	public String getDenomination() {
+		return denomination;
+	}
+
+	public void setDenomination(String denomination) {
+		this.denomination = denomination;
+	}
+
+	public String getDateAnniversaire() {
+		return dateAnniversaire;
+	}
+
+	public void setDateAnniversaire(String dateAnniversaire) {
+		this.dateAnniversaire = dateAnniversaire;
+	}
+
+	public Integer getAnneeDernierDepot() {
+		return anneeDernierDepot;
+	}
+
+	public void setAnneeDernierDepot(Integer anneeDernierDepot) {
+		this.anneeDernierDepot = anneeDernierDepot;
+	}
+
+	public String getDateDerniereAssemblee() {
+		return dateDerniereAssemblee;
+	}
+
+	public void setDateDerniereAssemblee(String dateDerniereAssemblee) {
+		this.dateDerniereAssemblee = dateDerniereAssemblee;
+	}
+
+	public String getRue() {
+		return rue;
+	}
+
+	public void setRue(String rue) {
+		this.rue = rue;
+	}
+
+	public String getComplementRue() {
+		return complementRue;
+	}
+
+	public void setComplementRue(String complementRue) {
+		this.complementRue = complementRue;
+	}
+
+	public String getCodePostal() {
+		return codePostal;
+	}
+
+	public void setCodePostal(String codePostal) {
+		this.codePostal = codePostal;
+	}
+
+	public StatSoc getStatusSociete() {
+		return statusSociete;
+	}
+
+	public void setStatusSociete(StatSoc statusSociete) {
+		this.statusSociete = statusSociete;
+	}
+
+	public RegLeg getRegimeLegislatif() {
+		return regimeLegislatif;
+	}
+
+	public void setRegimeLegislatif(RegLeg regimeLegislatif) {
+		this.regimeLegislatif = regimeLegislatif;
+	}
+
+	public Ville getVille() {
+		return ville;
+	}
+
+	public void setVille(Ville ville) {
+		this.ville = ville;
+	}
 }

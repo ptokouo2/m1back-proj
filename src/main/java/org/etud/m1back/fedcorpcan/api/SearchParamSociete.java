@@ -10,9 +10,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Size;
-import lombok.Getter;
 
-@Getter
 public class SearchParamSociete {
 	
 	@Size(max = 20, message = "numero societe max: 20")
@@ -62,4 +60,56 @@ public class SearchParamSociete {
 	
 	@JsonProperty("statistiques")
 	private List<String> statistiques = new ArrayList<String>();
+
+	public String getNumSociete() {
+		return numSociete;
+	}
+
+	public String getNumEntreprise() {
+		return numEntreprise;
+	}
+
+	public String getDenomination() {
+		return denomination;
+	}
+
+	public String getDateAnniversaire() {
+		return dateAnniversaire;
+	}
+
+	public Integer getAnneeDernierDepot() {
+		return anneeDernierDepot;
+	}
+
+	public String getDateDerniereAssemblee() {
+		return dateDerniereAssemblee;
+	}
+
+	public String getRue() {
+		return rue;
+	}
+
+	public String getComplementRue() {
+		return complementRue;
+	}
+
+	public String getCodePostal() {
+		return codePostal;
+	}
+
+	public StatSoc getStatusSociete() {
+		return statusSociete;
+	}
+
+	public RegLeg getRegimeLegislatif() {
+		return regimeLegislatif;
+	}
+
+	public Ville getVille() {
+		return ville;
+	}
+
+	public List<String> getStatistiques() {
+		return statistiques;
+	}
 }

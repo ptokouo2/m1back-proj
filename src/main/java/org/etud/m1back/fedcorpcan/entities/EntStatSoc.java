@@ -8,15 +8,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import lombok.ToString;
 
-@Getter
-@Setter
-@ToString
-@NoArgsConstructor
+
 @Entity
 @Table(name = "tbl_stat_soc")
 public class EntStatSoc {
@@ -31,6 +24,8 @@ public class EntStatSoc {
 	@Column(name = "stat_dtl", length = 50)
 	private String details;
 	
+	public EntStatSoc() {}
+	
 	@PrePersist
 	public void prePersist() {
 		
@@ -39,6 +34,30 @@ public class EntStatSoc {
 
 	public EntStatSoc(String statut, String details) {
 		this.statut = statut;
+		this.details = details;
+	}
+	
+	public String getId() {
+		return id;
+	}
+
+	public void setId(String id) {
+		this.id = id;
+	}
+
+	public String getStatut() {
+		return statut;
+	}
+
+	public void setStatut(String statut) {
+		this.statut = statut;
+	}
+
+	public String getDetails() {
+		return details;
+	}
+
+	public void setDetails(String details) {
 		this.details = details;
 	}
 

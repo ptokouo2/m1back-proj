@@ -15,6 +15,7 @@ import java.util.Set;
 import java.util.TreeMap;
 
 import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.etud.m1back.fedcorpcan.dao.RegLegDao;
 import org.etud.m1back.fedcorpcan.dao.SocDao;
@@ -24,12 +25,12 @@ import org.etud.m1back.fedcorpcan.entities.EntRegLeg;
 import org.etud.m1back.fedcorpcan.entities.EntSoc;
 import org.etud.m1back.fedcorpcan.entities.EntStatSoc;
 import org.etud.m1back.fedcorpcan.entities.EntVille;
-import org.etud.m1back.fedcorpcan.entities.SocCsv;
 import org.etud.m1back.fedcorpcan.util.ApiConvert;
 import org.etud.m1back.fedcorpcan.util.Consts;
 import org.etud.m1back.fedcorpcan.util.EnmTypePatchSociete;
 import org.etud.m1back.fedcorpcan.util.EnumStatistiques;
 import org.etud.m1back.fedcorpcan.util.ResultatsStat;
+import org.etud.m1back.fedcorpcan.util.SocCsv;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -79,8 +80,8 @@ public class SocServ {
 	
 	public EntSoc creer(EntSoc ent) {
 		
-		if(dao.rechercherParNomOUNumeros(ent.getDenomination(), ent.getNumSociete(), ent.getNumEntreprise()).isPresent()) {
-			throw new RuntimeException(Consts.ENTITE_EXISTS + ": verifier les champs Denomination et/ou les numeros de la societe");
+		if(dao.rechercherParNomOUNumSociete(ent.getDenomination(), ent.getNumSociete()).isPresent()) {
+			throw new RuntimeException(Consts.ENTITE_EXISTS + ": verifier les champs Denomination et/ou le numero de societe");
 		}
 		
 		EntStatSoc statSoc = daoStatSoc.rechercherParStatutEtDetails(ent.getStatutSociete().getStatut(), ent.getStatutSociete().getDetails())
@@ -107,10 +108,10 @@ public class SocServ {
 			throw new RuntimeException(Consts.ENTITE_NOT_EXISTS);
 		}	
 		
-		Optional<EntSoc> resultat = dao.rechercherParNomOUNumeros(ent.getDenomination(), ent.getNumSociete(), ent.getNumEntreprise());
+		Optional<EntSoc> resultat = dao.rechercherParNomOUNumSociete(ent.getDenomination(), ent.getNumSociete());
 		
 		if(resultat.isPresent() && !resultat.get().getId().equals(id)) {
-			throw new RuntimeException(Consts.ENTITE_EXISTS + ": verifier les champs Denomination et/ou les numeros de la societe");
+			throw new RuntimeException(Consts.ENTITE_EXISTS + ": verifier les champs Denomination et/ou le numero de societe");
 		}	
 
 		EntSoc entSauv = entOpt.get();
@@ -124,7 +125,7 @@ public class SocServ {
 			entSauv.setStatutSociete(daoStatSoc.rechercherParStatutEtDetails(ent.getStatutSociete().getStatut(), ent.getStatutSociete().getDetails())
 					.orElseThrow(() -> new RuntimeException("Statut introuvable !")));
 			break;
-		case ADDRESSE:
+		case ADRESSE:
 			entSauv.setRue(ent.getRue());
 			entSauv.setComplementRue(ent.getComplementRue());
 			entSauv.setCodePostal(ent.getCodePostal());
@@ -132,6 +133,7 @@ public class SocServ {
 					.orElseThrow(() -> new RuntimeException("Ville introuvable !")));
 			break;
 		case DESCRIPTION:
+			entSauv.setNumEntreprise(ent.getNumEntreprise());
 			entSauv.setDenomination(ent.getDenomination());
 			entSauv.setDateAnniversaire(ent.getDateAnniversaire());
 			entSauv.setAnneeDernierDepot(ent.getAnneeDernierDepot());
@@ -256,19 +258,21 @@ public class SocServ {
         }
         
         if(statistique == EnumStatistiques.STAT) {
-        	return soc.getStatutSociete().getStatut()
-        			+ " - "
-        			+ (soc.getStatutSociete().getDetails() == null ? "Aucun" : soc.getStatutSociete().getDetails());
+        	return soc.getStatutSociete().getStatut() 
+        			+ (StringUtils.isAllBlank(soc.getStatutSociete().getDetails()) 
+        					? "" : "-" + soc.getStatutSociete().getDetails());
         }
         
         if(statistique == EnumStatistiques.VILLE) {
-        	return soc.getVille().getVille() + " - " + soc.getVille().getPays();
+        	return soc.getVille().getVille() 
+        			+ (StringUtils.isAllBlank(soc.getVille().getPays()) 
+        					? "" : "-" + soc.getVille().getPays());
         }
 
         if(statistique == EnumStatistiques.PROVINCE) {
-        	return (soc.getVille().getProvince() == null ? "Aucune" : soc.getVille().getProvince())
-             		+ " - "
-             		+ soc.getVille().getPays();
+        	return (StringUtils.isAllBlank(soc.getVille().getProvince()) ? "Aucune" : soc.getVille().getProvince())
+        			+ (StringUtils.isAllBlank(soc.getVille().getPays()) 
+        					? "" : "-" + soc.getVille().getPays());
         }
              
         if(statistique == EnumStatistiques.PAYS) {
@@ -276,5 +280,13 @@ public class SocServ {
         }
         
         throw new RuntimeException("Type de statistiques non supporte!");
+	}
+
+	public String purger() {
+		dao.supprimerTout();
+		daoRegLeg.supprimerTout();
+		daoStatSoc.supprimerTout();
+		daoVille.supprimerTout();
+		return "Tous les elements supprimes.";
 	}
 }

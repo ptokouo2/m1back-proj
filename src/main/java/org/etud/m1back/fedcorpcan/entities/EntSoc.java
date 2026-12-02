@@ -11,15 +11,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import lombok.ToString;
 
-@Getter
-@Setter
-@ToString
-@NoArgsConstructor
 @Entity
 @Table(name = "tbl_soc")
 public class EntSoc {
@@ -31,7 +23,7 @@ public class EntSoc {
 	@Column(name = "num_soc", nullable = false, updatable = false, unique = true, length = 20)
 	private String numSociete;
 
-	@Column(name = "num_ent", nullable = false, updatable = false, unique = true, length = 20)
+	@Column(name = "num_ent", length = 20)
 	private String numEntreprise;
 
 	@Column(name = "denom", nullable = false, length = 255)
@@ -67,6 +59,139 @@ public class EntSoc {
 	@JoinColumn(name = "id_addr_ville")
 	private EntVille ville;
 	
+	public EntSoc () {}
+	
+	
+	public String getId() {
+		return id;
+	}
+
+
+	public void setId(String id) {
+		this.id = id;
+	}
+
+
+	public String getNumSociete() {
+		return numSociete;
+	}
+
+
+	public void setNumSociete(String numSociete) {
+		this.numSociete = numSociete;
+	}
+
+
+	public String getNumEntreprise() {
+		return numEntreprise;
+	}
+
+
+	public void setNumEntreprise(String numEntreprise) {
+		this.numEntreprise = numEntreprise;
+	}
+
+
+	public String getDenomination() {
+		return denomination;
+	}
+
+
+	public void setDenomination(String denomination) {
+		this.denomination = denomination;
+	}
+
+
+	public LocalDate getDateAnniversaire() {
+		return dateAnniversaire;
+	}
+
+
+	public void setDateAnniversaire(LocalDate dateAnniversaire) {
+		this.dateAnniversaire = dateAnniversaire;
+	}
+
+
+	public Integer getAnneeDernierDepot() {
+		return anneeDernierDepot;
+	}
+
+
+	public void setAnneeDernierDepot(Integer anneeDernierDepot) {
+		this.anneeDernierDepot = anneeDernierDepot;
+	}
+
+
+	public LocalDate getDateDerniereAssemblee() {
+		return dateDerniereAssemblee;
+	}
+
+
+	public void setDateDerniereAssemblee(LocalDate dateDerniereAssemblee) {
+		this.dateDerniereAssemblee = dateDerniereAssemblee;
+	}
+
+
+	public String getRue() {
+		return rue;
+	}
+
+
+	public void setRue(String rue) {
+		this.rue = rue;
+	}
+
+
+	public String getComplementRue() {
+		return complementRue;
+	}
+
+
+	public void setComplementRue(String complementRue) {
+		this.complementRue = complementRue;
+	}
+
+
+	public String getCodePostal() {
+		return codePostal;
+	}
+
+
+	public void setCodePostal(String codePostal) {
+		this.codePostal = codePostal;
+	}
+
+
+	public EntStatSoc getStatutSociete() {
+		return statutSociete;
+	}
+
+
+	public void setStatutSociete(EntStatSoc statutSociete) {
+		this.statutSociete = statutSociete;
+	}
+
+
+	public EntRegLeg getRegimeLegislatif() {
+		return regimeLegislatif;
+	}
+
+
+	public void setRegimeLegislatif(EntRegLeg regimeLegislatif) {
+		this.regimeLegislatif = regimeLegislatif;
+	}
+
+
+	public EntVille getVille() {
+		return ville;
+	}
+
+
+	public void setVille(EntVille ville) {
+		this.ville = ville;
+	}
+
+
 	@PrePersist
 	public void prePersist() {
 		

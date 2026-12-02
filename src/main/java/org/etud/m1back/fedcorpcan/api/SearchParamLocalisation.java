@@ -6,9 +6,7 @@ import java.util.List;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.validation.constraints.Size;
-import lombok.Getter;
 
-@Getter
 public class SearchParamLocalisation {
 	
 	@Size(max = 150, message = "ville max: 150")
@@ -25,4 +23,20 @@ public class SearchParamLocalisation {
 	
 	@JsonProperty("statistiques")
 	private List<String> statistiques = new ArrayList<String>();
+
+	public String getVille() {
+		return ville;
+	}
+
+	public String getProvince() {
+		return province;
+	}
+
+	public String getPays() {
+		return pays;
+	}
+
+	public List<String> getStatistiques() {
+		return statistiques;
+	}
 }

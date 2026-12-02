@@ -28,8 +28,8 @@ public class SocDao {
 		return results.isEmpty() ? Optional.empty() : Optional.of(results.get(0));
 	}
 	
-	public Optional<EntSoc> rechercherParNomOUNumeros(String nom, String numSociete, String numEntreprise) {
-		List<EntSoc> results = repo.findByDenominationOrNumSocieteOrNumEntreprise(nom, numSociete, numEntreprise);
+	public Optional<EntSoc> rechercherParNomOUNumSociete(String nom, String numSociete) {
+		List<EntSoc> results = repo.findByDenominationOrNumSociete(nom, numSociete);
 		return results.isEmpty() ? Optional.empty() : Optional.of(results.get(0));
 	}
 	
@@ -58,6 +58,10 @@ public class SocDao {
 	public EntSoc supprimer(EntSoc ent) {
 		repo.delete(ent);
 		return ent;
+	}
+	
+	public void supprimerTout() {
+		repo.deleteAll();
 	}
 
 	public List<EntSoc> enregistrerTout(Set<EntSoc> liste) {

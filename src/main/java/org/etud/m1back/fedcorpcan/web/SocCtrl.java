@@ -1,9 +1,16 @@
 package org.etud.m1back.fedcorpcan.web;
 
+import java.util.Date;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.tuple.Pair;
+import org.etud.m1back.fedcorpcan.api.PatchParamAdresse;
+import org.etud.m1back.fedcorpcan.api.PatchParamDescription;
+import org.etud.m1back.fedcorpcan.api.PatchParamRegLeg;
+import org.etud.m1back.fedcorpcan.api.PatchParamStatSoc;
 import org.etud.m1back.fedcorpcan.api.ResultatSociete;
 import org.etud.m1back.fedcorpcan.api.SearchParamLocalisation;
 import org.etud.m1back.fedcorpcan.api.SearchParamNumero;
@@ -23,6 +30,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -30,10 +38,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 @RestController
 @RequestMapping("/societes")
@@ -128,11 +138,76 @@ public class SocCtrl {
 				HttpStatus.OK);
 	}
 
+	@PatchMapping("/{uuid}/regime-leg")
+	public ResponseEntity<Soc> patch(@NotBlank @PathVariable String uuid, @Valid @RequestBody PatchParamRegLeg p) {
+		
+		return new ResponseEntity<Soc> (
+				ApiConvert.societeDEConverter.apply(service.modifier(uuid, ApiConvert.patchParamRegLegConverter.apply(p), 
+						EnmTypePatchSociete.REGIME_LEG)),				
+				HttpStatus.OK);
+	}
+
+	@PatchMapping("/{uuid}/statut")
+	public ResponseEntity<Soc> patch(@NotBlank @PathVariable String uuid, @Valid @RequestBody PatchParamStatSoc p) {
+		
+		return new ResponseEntity<Soc> (
+				ApiConvert.societeDEConverter.apply(service.modifier(uuid, ApiConvert.patchParamStatSocConverter.apply(p), 
+						EnmTypePatchSociete.STAT)),				
+				HttpStatus.OK);
+	}
+
+	@PatchMapping("/{uuid}/description")
+	public ResponseEntity<Soc> patch(@NotBlank @PathVariable String uuid, @Valid @RequestBody PatchParamDescription p) {
+		
+		return new ResponseEntity<Soc> (
+				ApiConvert.societeDEConverter.apply(service.modifier(uuid, ApiConvert.patchParamDescriptionConverter.apply(p), 
+						EnmTypePatchSociete.DESCRIPTION)),				
+				HttpStatus.OK);
+	}
+
+	@PatchMapping("/{uuid}/adresse")
+	public ResponseEntity<Soc> patch(@NotBlank @PathVariable String uuid, @Valid @RequestBody PatchParamAdresse p) {
+		
+		return new ResponseEntity<Soc> (
+				ApiConvert.societeDEConverter.apply(service.modifier(uuid, ApiConvert.patchParamAdresseConverter.apply(p), 
+						EnmTypePatchSociete.ADRESSE)),				
+				HttpStatus.OK);
+	}
+
 	@DeleteMapping("/{uuid}")
 	public ResponseEntity<Soc> supprimer(@NotBlank @PathVariable String uuid) {
 			
 			return new ResponseEntity<Soc> (
 					ApiConvert.societeDEConverter.apply(service.supprimer(uuid)),				
 					HttpStatus.OK);
+	}
+	
+	@DeleteMapping(value = "purger")
+	public ResponseEntity<String> purger() {
+		
+		return new ResponseEntity<String>(service.purger(), HttpStatus.OK);
+	}
+	
+	@PostMapping("/importer")
+	public ResponseEntity<Object> importer(@RequestParam("file") @NotNull  MultipartFile fichier) {
+		
+		String resultat = null;
+		
+		try { resultat = service.importerSocietes(fichier); } 
+		
+		catch(Exception e) {
+	        e.printStackTrace();
+			Map<String, Object> erreur = new LinkedHashMap<>();
+	        
+	    	erreur.put("timestamp", new Date());
+	        
+	    	erreur.put("statut", HttpStatus.BAD_REQUEST);
+	    	
+	    	erreur.put("erreur", e.getMessage());
+	 
+	        return new ResponseEntity<>(erreur, HttpStatus.BAD_REQUEST);			
 		}
+
+		return new ResponseEntity<>(resultat, HttpStatus.CREATED);
+	}
 }

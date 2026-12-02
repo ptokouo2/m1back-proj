@@ -7,9 +7,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-import lombok.Getter;
 
-@Getter
 public class SearchParamRegLeg {
 	
 	@Size(max = 150, message = "regime max: 150")
@@ -19,4 +17,12 @@ public class SearchParamRegLeg {
 	
 	@JsonProperty("statistiques")
 	private List<String> statistiques = new ArrayList<String>();
+
+	public String getRegimeLegislatif() {
+		return regimeLegislatif;
+	}
+
+	public List<String> getStatistiques() {
+		return statistiques;
+	}
 }

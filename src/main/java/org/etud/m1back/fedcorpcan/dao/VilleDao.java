@@ -51,4 +51,8 @@ public class VilleDao {
 	public List<EntVille> enregistrerTout(Set<EntVille> liste) {
 		return repo.saveAll(liste);
 	}
+	
+	public void supprimerTout() {
+		repo.deleteAll();
+	}
 }

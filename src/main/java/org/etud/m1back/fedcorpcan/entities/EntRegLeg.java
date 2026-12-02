@@ -8,15 +8,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-import lombok.ToString;
 
-@Getter
-@Setter
-@ToString
-@NoArgsConstructor
 @Entity
 @Table(name = "tbl_reg_leg")
 public class EntRegLeg {
@@ -28,14 +20,32 @@ public class EntRegLeg {
 	@Column(name = "reg_leg", nullable = false, unique = true, length = 150)
 	private String regimeLegislatif;
 
+	public EntRegLeg() { }
+	
+	public EntRegLeg(String regimeLegislatif) {
+		this.regimeLegislatif = regimeLegislatif;
+	}
+	
+	public String getId() {
+		return id;
+	}
+
+	public void setId(String id) {
+		this.id = id;
+	}
+
+	public String getRegimeLegislatif() {
+		return regimeLegislatif;
+	}
+
+	public void setRegimeLegislatif(String regimeLegislatif) {
+		this.regimeLegislatif = regimeLegislatif;
+	}
+
 	@PrePersist
 	public void prePersist() {
 		
 		this.id = UUID.randomUUID().toString();
-	}
-
-	public EntRegLeg(String regimeLegislatif) {
-		this.regimeLegislatif = regimeLegislatif;
 	}
 
 	@Override
@@ -54,4 +64,6 @@ public class EntRegLeg {
 		EntRegLeg other = (EntRegLeg) obj;
 		return Objects.equals(regimeLegislatif, other.regimeLegislatif);
 	}
+	
+	
 }
