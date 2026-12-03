@@ -51,11 +51,11 @@ public class VilleCtrl {
 						HttpStatus.OK);
 	}
 	
-	@GetMapping(value = "search", params = "province")
-	public ResponseEntity<List<Ville>> rechercherParProvince(@RequestParam String province) {
+	@GetMapping(value = "search", params = {"province", "pays"})
+	public ResponseEntity<List<Ville>> rechercherParProvince(@RequestParam String province, @RequestParam String pays) {
 		
 		return new ResponseEntity<List<Ville>>(
-				service.rechercherParProvince(province).stream().map(ApiConvert.villeDEConverter).collect(Collectors.toList()),				
+				service.rechercherParProvincePays(province, pays).stream().map(ApiConvert.villeDEConverter).collect(Collectors.toList()),				
 						HttpStatus.OK);
 	}
 

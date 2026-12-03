@@ -13,7 +13,7 @@ public interface VilleRepo extends JpaRepository<EntVille, String>{
 
 	public List<EntVille> findAll();
 	public Optional<EntVille> findById(String id);
-	public List<EntVille> findByProvince(String province);
+	public List<EntVille> findByProvinceAndPays(String province, String pays);
 	public List<EntVille> findByPays(String pays);
 	public List<EntVille> findByVilleAndPays(String ville, String pays);
 	public List<EntVille> findByVilleAndProvinceAndPays(String ville, String province, String pays);

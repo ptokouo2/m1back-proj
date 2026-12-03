@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 /**
@@ -21,6 +22,7 @@ public class SearchParamLocalisation {
 	private String province;
 
 	@Size(max = 50, message = "pays max: 50")
+	@NotBlank(message = "champs requis: pays")
 	@JsonProperty("pays")
 	private String pays;
 	

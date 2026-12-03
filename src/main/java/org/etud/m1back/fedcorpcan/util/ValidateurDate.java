@@ -32,7 +32,7 @@ public @interface ValidateurDate {
 
 	String message();
 
-    Class<?>[] groupes() default {};
+    Class<?>[] groups() default {};
     
     Class<? extends Payload>[] payload() default {};
 }

@@ -21,8 +21,8 @@ public class VilleServ {
 		return dao.rechercherTout();
 	}
 	
-	public List<EntVille> rechercherParProvince(String province) {
-		return dao.rechercherParProvince(province);
+	public List<EntVille> rechercherParProvincePays(String province, String pays) {
+		return dao.rechercherParProvincePays(province, pays);
 	}
 	
 	public List<EntVille> rechercherParPays(String pays) {

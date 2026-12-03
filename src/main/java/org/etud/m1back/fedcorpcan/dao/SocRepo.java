@@ -19,5 +19,8 @@ public interface SocRepo extends JpaRepository<EntSoc, String>{
 	public List<EntSoc> findByRegimeLegislatifRegimeLegislatif(String regimeLegistalif);
 	public List<EntSoc> findByStatutSocieteStatut(String statut);
 	public List<EntSoc> findByStatutSocieteStatutAndStatutSocieteDetails(String statut, String details);
-	public List<EntSoc> findByVilleVilleOrVilleProvinceOrVillePays(String ville, String province, String pays);
+	public List<EntSoc> findByVillePays(String pays);
+	public List<EntSoc> findByVilleVilleAndVillePays(String ville, String pays);
+	public List<EntSoc> findByVilleProvinceAndVillePays(String province, String pays);
+	public List<EntSoc> findByVilleVilleAndVilleProvinceAndVillePays(String ville, String province, String pays);
 }

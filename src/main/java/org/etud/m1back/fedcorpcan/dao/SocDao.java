@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import org.apache.commons.lang3.StringUtils;
 import org.etud.m1back.fedcorpcan.entities.EntSoc;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Example;
@@ -47,7 +48,16 @@ public class SocDao {
 	}
 	
 	public List<EntSoc> rechercherParLocalisation(String ville, String province, String pays) {
-		return repo.findByVilleVilleOrVilleProvinceOrVillePays(ville, province, pays);
+		if(StringUtils.isAllBlank(ville) && StringUtils.isAllBlank(province)) {
+			return repo.findByVillePays(pays);
+		}
+		else if (!StringUtils.isAllBlank(ville) && StringUtils.isAllBlank(province)) {
+			return repo.findByVilleVilleAndVillePays(ville, pays);
+		}
+		else if (StringUtils.isAllBlank(ville) && !StringUtils.isAllBlank(province)) {
+			return repo.findByVilleProvinceAndVillePays(province, pays);
+		}
+		return repo.findByVilleVilleAndVilleProvinceAndVillePays(ville, province, pays);
 	}
 	
 	public List<EntSoc> rechercherParCriteres(EntSoc criteres) {

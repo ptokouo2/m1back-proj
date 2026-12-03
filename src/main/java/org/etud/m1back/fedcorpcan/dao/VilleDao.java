@@ -38,8 +38,8 @@ public class VilleDao {
 		return results.isEmpty() ? Optional.empty() : Optional.of(results.get(0));
 	}
 
-	public List<EntVille> rechercherParProvince(String province) {
-		return repo.findByProvince(province);
+	public List<EntVille> rechercherParProvincePays(String province, String pays) {
+		return repo.findByProvinceAndPays(province, pays);
 	}
 
 	public List<EntVille> rechercherParPays(String pays) {
