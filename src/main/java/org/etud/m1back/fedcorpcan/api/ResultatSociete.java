@@ -4,10 +4,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 /**
  * Resultats et statistiques de la recherche des societes
  */
+@JsonPropertyOrder({ "statistiques", "resultats"})
 public class ResultatSociete {
 
 	@JsonProperty("resultats")

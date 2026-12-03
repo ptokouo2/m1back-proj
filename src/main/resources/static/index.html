@@ -1,669 +1,2509 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gestion des sociétés — Recherche</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M1BACK_PROJ — Explorateur & Client API REST</title>
+<!-- Tailwind CSS via CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Police Inter -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link
+	href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+	rel="stylesheet">
+<!-- Icônes Lucide -->
+<script src="https://unpkg.com/lucide@latest"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
 <style>
-:root {
-	--navy: #14243a;
-	--blue: #2864dc;
-	--bg: #f4f7fb;
-	--text: #172338;
-	--muted: #718096;
-	--line: #e5eaf2;
-	--white: #fff;
-	--green: #16845b;
-	--shadow: 0 8px 28px rgba(22, 42, 75, .07)
+/* Barres de défilement personnalisées discrètes */
+::-webkit-scrollbar {
+	width: 6px;
+	height: 6px;
 }
 
-* {
-	box-sizing: border-box
+::-webkit-scrollbar-track {
+	background: transparent;
 }
 
-body {
-	margin: 0;
-	background: var(--bg);
-	color: var(--text);
-	font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI,
-		sans-serif
+::-webkit-scrollbar-thumb {
+	background: #cbd5e1;
+	border-radius: 9999px;
 }
 
-header {
-	background: linear-gradient(115deg, #14243a, #203e69);
-	color: #fff;
-	padding: 26px max(24px, calc(( 100% - 1240px)/2));
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	gap: 20px
+::-webkit-scrollbar-thumb:hover {
+	background: #94a3b8;
 }
 
-.brand {
-	display: flex;
-	align-items: center;
-	gap: 13px
+.method-GET {
+	background-color: #dbeafe;
+	color: #1d4ed8;
+	border-color: #bfdbfe;
 }
 
-.logo {
-	width: 42px;
-	height: 42px;
-	border-radius: 12px;
-	background: #ffffff1c;
-	display: grid;
-	place-items: center;
-	font-size: 22px
+.method-POST {
+	background-color: #dcfce7;
+	color: #15803d;
+	border-color: #bbf7d0;
 }
 
-.brand h1 {
-	font-size: 19px;
-	margin: 0
+.method-PUT {
+	background-color: #fef3c7;
+	color: #b45309;
+	border-color: #fde68a;
 }
 
-.brand p {
-	margin: 2px 0 0;
-	color: #c6d3e5;
-	font-size: 13px
+.method-PATCH {
+	background-color: #f3e8ff;
+	color: #7e22ce;
+	border-color: #e9d5ff;
 }
 
-.api-state {
-	font-size: 12px;
-	color: #d7e5f7;
-	background: #ffffff15;
-	border: 1px solid #ffffff30;
-	border-radius: 30px;
-	padding: 7px 12px
-}
-
-main {
-	max-width: 1240px;
-	margin: 28px auto;
-	padding: 0 22px 48px
-}
-
-.intro {
-	margin-bottom: 22px
-}
-
-.intro h2 {
-	font-size: 25px;
-	margin: 0 0 5px
-}
-
-.intro p {
-	color: var(--muted);
-	margin: 0
-}
-
-.card {
-	background: var(--white);
-	border: 1px solid var(--line);
-	border-radius: 15px;
-	box-shadow: var(--shadow);
-	padding: 22px;
-	margin-bottom: 20px
-}
-
-.card-head {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 12px;
-	margin-bottom: 18px
-}
-
-.card h3 {
-	font-size: 16px;
-	margin: 0
-}
-
-.sub {
-	font-size: 12px;
-	color: var(--muted)
-}
-
-.tabs {
-	display: flex;
-	gap: 7px;
-	flex-wrap: wrap;
-	margin-bottom: 20px
-}
-
-.tab {
-	border: 1px solid var(--line);
-	background: #fff;
-	color: #536176;
-	border-radius: 9px;
-	padding: 9px 13px;
-	cursor: pointer;
-	font-weight: 600;
-	font-size: 13px
-}
-
-.tab.active {
-	background: #eaf0ff;
-	color: var(--blue);
-	border-color: #cbd9ff
-}
-
-.grid {
-	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 15px
-}
-
-.field label {
-	display: block;
-	font-size: 12px;
-	font-weight: 700;
-	color: #536176;
-	margin-bottom: 6px
-}
-
-.field input, .field select {
-	width: 100%;
-	height: 42px;
-	border: 1px solid #dce3ed;
-	border-radius: 8px;
-	padding: 0 11px;
-	background: #fff;
-	color: var(--text);
-	font: inherit;
-	outline: none
-}
-
-.field input:focus, .field select:focus {
-	border-color: var(--blue);
-	box-shadow: 0 0 0 3px #2864dc18
-}
-
-.actions {
-	display: flex;
-	gap: 10px;
-	margin-top: 18px
-}
-
-.btn {
-	border: 0;
-	border-radius: 9px;
-	padding: 10px 17px;
-	font-weight: 700;
-	cursor: pointer
-}
-
-.primary {
-	background: var(--blue);
-	color: #fff
-}
-
-.secondary {
-	background: #eef2f7;
-	color: #46556b
-}
-
-.btn:disabled {
-	opacity: .55;
-	cursor: wait
-}
-
-.notice {
-	display: none;
-	margin-top: 14px;
-	padding: 10px 12px;
-	border-radius: 8px;
-	font-size: 13px
-}
-
-.notice.error {
-	display: block;
-	background: #fff0f0;
-	color: #a62b2b
-}
-
-.notice.info {
-	display: block;
-	background: #eef5ff;
-	color: #24539b
-}
-
-.stats-grid {
-	display: grid;
-	grid-template-columns: repeat(5, minmax(0, 1fr));
-	gap: 10px;
-	margin-bottom: 16px
-}
-
-.stat-tile {
-	background: #f7f9fc;
-	border: 1px solid var(--line);
-	border-radius: 10px;
-	padding: 12px
-}
-
-.stat-tile span {
-	display: block;
-	color: var(--muted);
-	font-size: 11px
-}
-
-.stat-tile strong {
-	font-size: 22px
-}
-
-.chart-wrap {
-	height: 290px;
-	position: relative
-}
-
-canvas {
-	width: 100%;
-	height: 100%;
-	display: block
-}
-
-.table-wrap {
-	overflow-x: auto
-}
-
-table {
-	width: 100%;
-	border-collapse: collapse;
-	min-width: 700px
-}
-
-th {
-	text-align: left;
-	color: #748197;
-	font-size: 11px;
-	text-transform: uppercase;
-	letter-spacing: .05em;
-	background: #f8fafd;
-	padding: 12px
-}
-
-td {
-	padding: 13px 12px;
-	border-top: 1px solid var(--line);
-	font-size: 13px
-}
-
-tbody tr:hover {
-	background: #fafcff
-}
-
-.pill {
-	display: inline-block;
-	padding: 4px 9px;
-	border-radius: 30px;
-	background: #eaf7f1;
-	color: var(--green);
-	font-size: 11px;
-	font-weight: 700
-}
-
-.empty {
-	text-align: center;
-	color: var(--muted);
-	padding: 35px 10px
-}
-
-footer {
-	text-align: center;
-	color: #8a96a8;
-	font-size: 12px;
-	padding: 10px
-}
-
-@media ( max-width :800px) {
-	.grid {
-		grid-template-columns: repeat(2, minmax(0, 1fr))
-	}
-	.stats-grid {
-		grid-template-columns: repeat(3, minmax(0, 1fr))
-	}
-	header {
-		align-items: flex-start;
-		flex-direction: column
-	}
-}
-
-@media ( max-width :520px) {
-	main {
-		padding: 0 13px 30px
-	}
-	.card {
-		padding: 16px
-	}
-	.grid {
-		grid-template-columns: 1fr
-	}
-	.stats-grid {
-		grid-template-columns: repeat(2, minmax(0, 1fr))
-	}
-	.intro h2 {
-		font-size: 21px
-	}
+.method-DELETE {
+	background-color: #fee2e2;
+	color: #b91c1c;
+	border-color: #fecaca;
 }
 </style>
 </head>
-<body>
-	<header>
-		<div class="brand">
-			<div class="logo">▦</div>
-			<div>
-				<h1>Répertoire des sociétés</h1>
-				<p>Recherche et analyse des entreprises</p>
+<body
+	class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+	<!-- Barre supérieure de configuration globale -->
+	<header
+		class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
+		<div
+			class="max-w-[1600px] mx-auto px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+			<!-- Identité -->
+			<div class="flex items-center justify-between">
+				<div class="flex items-center gap-3">
+					<div
+						class="bg-indigo-600 p-2 rounded-xl shadow-inner flex items-center justify-center">
+						<i data-lucide="server" class="w-5 h-5 text-white"></i>
+					</div>
+					<div>
+						<div class="flex items-center gap-2">
+							<h1 class="font-bold text-base sm:text-lg tracking-tight">M1BACK_PROJ</h1>
+							<span
+								class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">v1
+								API Client</span>
+						</div>
+						<p class="text-xs text-slate-400 hidden sm:block">Console
+							d'administration & tests des web services Sociétés</p>
+					</div>
+				</div>
+				<!-- Bouton menu mobile -->
+				<button id="mobileMenuBtn"
+					class="lg:hidden p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200"
+					aria-label="Menu">
+					<i data-lucide="menu" class="w-5 h-5"></i>
+				</button>
+			</div>
+
+			<!-- Paramètres API (URL, Token, Mode Démo) -->
+			<div
+				class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 lg:max-w-4xl lg:justify-end">
+				<!-- Base URL -->
+				<div
+					class="flex items-center bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 flex-1 min-w-[220px]">
+					<span
+						class="text-xs font-medium text-slate-400 mr-2 select-none flex items-center gap-1">
+						<i data-lucide="globe" class="w-3.5 h-3.5 text-indigo-400"></i>
+						Base URL
+					</span> <input id="baseUrlInput" type="text"
+						value="http://localhost:8084/v1/api"
+						class="bg-transparent text-xs sm:text-sm font-mono text-slate-100 focus:outline-none w-full"
+						placeholder="http://localhost:8084/v1/api" />
+				</div>
+
+				<!-- Bearer Token -->
+				<div
+					class="flex items-center bg-slate-800 border border-slate-700 rounded-xl px-3 py-1.5 flex-1 min-w-[220px]">
+					<span
+						class="text-xs font-medium text-slate-400 mr-2 select-none flex items-center gap-1">
+						<i data-lucide="key-round" class="w-3.5 h-3.5 text-amber-400"></i>
+						Bearer
+					</span> <input id="bearerTokenInput" type="password"
+						value="Qn9hHVNrRQjGITmM2IjQM86RTXQX871Wf18KNEc8rNQ"
+						class="bg-transparent text-xs sm:text-sm font-mono text-slate-100 focus:outline-none w-full"
+						placeholder="Jeton d'authentification..." />
+					<button id="toggleTokenVisibility" type="button"
+						title="Afficher/Masquer le jeton"
+						class="text-slate-400 hover:text-white ml-1.5 p-1 rounded">
+						<i data-lucide="eye" class="w-3.5 h-3.5"></i>
+					</button>
+				</div>
+
+				<!-- Bascule Mode Simulation / Réel -->
+				<div
+					class="flex items-center justify-between sm:justify-start gap-2 bg-slate-800/90 border border-slate-700 rounded-xl px-3 py-1.5">
+					<div class="flex items-center gap-1.5">
+						<span id="modeDot"
+							class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+						<span id="modeLabel"
+							class="text-xs font-medium text-slate-200 whitespace-nowrap">API
+							Réelle</span>
+					</div>
+					<label
+						class="relative inline-flex items-center cursor-pointer ml-1"
+						title="Activer les données simulées si le serveur localhost:8084 est arrêté">
+						<input id="demoModeToggle" type="checkbox" class="sr-only peer">
+						<div
+							class="w-9 h-5 bg-slate-600 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-500"></div>
+					</label>
+				</div>
 			</div>
 		</div>
-		<div class="api-state" id="apiState">API : connexion en attente</div>
 	</header>
-	<main>
-		<section class="intro">
-			<h2>Tableau de bord</h2>
-			<p>Recherchez des sociétés et explorez leur répartition
-				statistique.</p>
-		</section>
-		<section class="card">
-			<div class="card-head">
-				<h3>Recherche des sociétés</h3>
-				<span class="sub">Maximum 25 résultats</span>
+
+	<!-- Bandeau d'information Mode Démo -->
+	<div id="demoBanner"
+		class="hidden bg-indigo-600 text-white text-xs py-2 px-4 shadow-sm">
+		<div
+			class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
+			<div class="flex items-center gap-2">
+				<i data-lucide="sparkles" class="w-4 h-4 shrink-0"></i> <span><strong>Mode
+						Données Simulées (Démo) actif :</strong> Les requêtes sont traitées
+					localement en mémoire avec un jeu de données réaliste (CRUD complet
+					fonctionnel). Désactivez le commutateur en haut à droite pour
+					interroger votre serveur <code
+						class="bg-indigo-700 px-1.5 py-0.5 rounded font-mono">localhost:8084</code>.</span>
 			</div>
-			<div class="tabs" role="tablist">
-				<button class="tab active" data-mode="regime">Régime
-					législatif</button>
-				<button class="tab" data-mode="statut">Statut</button>
-				<button class="tab" data-mode="localisation">Localisation</button>
-				<button class="tab" data-mode="criteres">Recherche avancée</button>
+			<button onclick="resetDemoDatabase()"
+				class="underline hover:text-indigo-200 font-medium">Réinitialiser
+				les données démo</button>
+		</div>
+	</div>
+
+	<!-- Conteneur Principal -->
+	<div
+		class="flex-1 max-w-[1600px] w-full mx-auto flex flex-col lg:flex-row">
+
+		<!-- Barre latérale de navigation des ressources -->
+		<aside id="sidebar"
+			class="hidden lg:flex flex-col w-full lg:w-72 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 shrink-0">
+			<div class="p-4 border-b border-slate-100">
+				<p
+					class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-3">Ressources
+					API (4)</p>
+				<nav class="space-y-1.5" id="resourceNav">
+					<button data-resource="societes"
+						class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-indigo-50 text-indigo-700 border border-indigo-100 shadow-xs">
+						<span class="flex items-center gap-2.5"> <i
+							data-lucide="building-2" class="w-4 h-4"></i> Sociétés
+						</span> <span
+							class="text-xs px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-semibold">16</span>
+					</button>
+
+					<button data-resource="regimes"
+						class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-all border border-transparent">
+						<span class="flex items-center gap-2.5"> <i
+							data-lucide="scale" class="w-4 h-4"></i> Régimes Législatifs
+						</span> <span
+							class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">5</span>
+					</button>
+
+					<button data-resource="villes"
+						class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-all border border-transparent">
+						<span class="flex items-center gap-2.5"> <i
+							data-lucide="map-pin" class="w-4 h-4"></i> Villes Sièges
+						</span> <span
+							class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">7</span>
+					</button>
+
+					<button data-resource="statuts"
+						class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-all border border-transparent">
+						<span class="flex items-center gap-2.5"> <i
+							data-lucide="badge-check" class="w-4 h-4"></i> Statuts de Société
+						</span> <span
+							class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold">5</span>
+					</button>
+				</nav>
 			</div>
-			<form id="searchForm">
-				<div id="fields" class="grid"></div>
-				<div class="actions">
-					<button class="btn primary" id="searchBtn" type="submit">Rechercher</button>
-					<button class="btn secondary" id="resetBtn" type="button">Réinitialiser</button>
+
+			<!-- Historique rapide des appels -->
+			<div class="p-4 flex-1 flex flex-col min-h-[200px]">
+				<div class="flex items-center justify-between mb-2.5">
+					<p
+						class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Historique
+						récent</p>
+					<button id="clearHistoryBtn"
+						class="text-xs text-slate-400 hover:text-slate-600">Effacer</button>
 				</div>
-				<div id="message" class="notice"></div>
-			</form>
-		</section>
-		<section class="card">
-			<div class="card-head">
-				<h3>Statistiques des résultats</h3>
-				<span class="sub">Répartition des sociétés trouvées</span>
-			</div>
-			<div class="stats-grid" id="statTiles">
-				<div class="stat-tile">
-					<span>Sociétés trouvées</span><strong id="total">0</strong>
-				</div>
-				<div class="stat-tile">
-					<span>Régimes</span><strong id="countReg">0</strong>
-				</div>
-				<div class="stat-tile">
-					<span>Statuts</span><strong id="countStat">0</strong>
-				</div>
-				<div class="stat-tile">
-					<span>Villes</span><strong id="countVille">0</strong>
-				</div>
-				<div class="stat-tile">
-					<span>Pays</span><strong id="countPays">0</strong>
+				<div id="historyList"
+					class="space-y-2 overflow-y-auto max-h-[340px] pr-1 text-xs">
+					<div class="text-slate-400 italic py-4 text-center">Aucune
+						requête exécutée</div>
 				</div>
 			</div>
-			<div class="chart-wrap">
-				<canvas id="chart" aria-label="Diagramme en bâtons des statistiques"
-					role="img"></canvas>
+
+			<!-- Légende HTTP -->
+			<div
+				class="p-4 bg-slate-50 border-t border-slate-200/80 text-[11px] text-slate-500 space-y-1.5">
+				<div class="flex items-center gap-1.5 font-medium text-slate-600">
+					<i data-lucide="shield-check" class="w-3.5 h-3.5 text-indigo-600"></i>
+					Authentification
+				</div>
+				<p>
+					Les opérations d'écriture (<span class="font-mono text-slate-700">POST,
+						PUT, PATCH, DELETE</span>) incluent automatiquement l'en-tête <span
+						class="font-mono text-slate-700">Authorization: Bearer</span>.
+				</p>
 			</div>
-			<p class="sub">Le graphique affiche les effectifs par catégorie
-				pour les cinq dimensions demandées.</p>
-		</section>
-		<section class="card">
-			<div class="card-head">
-				<h3>Liste des sociétés</h3>
-				<span class="sub" id="resultCount">0 société</span>
+		</aside>
+
+		<!-- Zone de travail : Formulaires à gauche / Résultats à droite -->
+		<main class="flex-1 grid grid-cols-1 xl:grid-cols-12 min-w-0">
+
+			<!-- Colonne Formulaires & Opérations (7 cols sur xl) -->
+			<section
+				class="xl:col-span-7 p-4 sm:p-6 overflow-y-auto border-b xl:border-b-0 xl:border-r border-slate-200 space-y-6">
+
+				<!-- ========================================================= -->
+				<!-- SECTION 1 : SOCIÉTÉS (/societes)                          -->
+				<!-- ========================================================= -->
+				<div id="section-societes" class="resource-section space-y-5">
+					<div class="flex flex-wrap items-center justify-between gap-2">
+						<div>
+							<h2
+								class="text-xl font-bold text-slate-900 flex items-center gap-2">
+								<i data-lucide="building-2" class="w-5 h-5 text-indigo-600"></i>
+								Gestion des Sociétés
+							</h2>
+							<p class="text-sm text-slate-500 font-mono">/v1/api/societes</p>
+						</div>
+						<!-- Sous-onglets Sociétés -->
+						<div class="flex flex-wrap gap-1.5 bg-slate-200/70 p-1 rounded-xl">
+							<button data-subtab="soc-search"
+								class="subtab-btn active px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-xs">Recherches
+								(7)</button>
+							<button data-subtab="soc-crud"
+								class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">Créer
+								/ Modifier</button>
+							<button data-subtab="soc-patch"
+								class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">PATCH
+								Partiel (4)</button>
+							<button data-subtab="soc-admin"
+								class="subtab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">Import
+								& Purge</button>
+						</div>
+					</div>
+
+					<!-- SOUS-ONGLET 1.1 : RECHERCHES MULTI-MODES -->
+					<div id="subtab-soc-search" class="subtab-panel space-y-4">
+						<!-- Sélecteur du mode de recherche -->
+						<div
+							class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+							<label
+								class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">Choisir
+								le mode de recherche</label>
+							<div class="grid grid-cols-2 sm:grid-cols-4 gap-2"
+								id="searchModeSelector">
+								<button type="button" data-smode="nom"
+									class="smode-btn active text-left p-2.5 rounded-xl border border-indigo-500 bg-indigo-50/70 text-indigo-900 text-xs font-medium">
+									<span class="block font-bold">Par Nom</span> <span
+										class="text-[10px] font-mono text-indigo-600">GET
+										/search?nom</span>
+								</button>
+								<button type="button" data-smode="id"
+									class="smode-btn text-left p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium">
+									<span class="block font-bold">Par Identifiant</span> <span
+										class="text-[10px] font-mono text-slate-500">GET /{id}</span>
+								</button>
+								<button type="button" data-smode="numero"
+									class="smode-btn text-left p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium">
+									<span class="block font-bold">Par Numéro</span> <span
+										class="text-[10px] font-mono text-slate-500">POST
+										/search/numero</span>
+								</button>
+								<button type="button" data-smode="regime"
+									class="smode-btn text-left p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium">
+									<span class="block font-bold">Par Régime Lég.</span> <span
+										class="text-[10px] font-mono text-slate-500">POST
+										/search/regime-leg</span>
+								</button>
+								<button type="button" data-smode="statut"
+									class="smode-btn text-left p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium">
+									<span class="block font-bold">Par Statut</span> <span
+										class="text-[10px] font-mono text-slate-500">POST
+										/search/statut</span>
+								</button>
+								<button type="button" data-smode="localisation"
+									class="smode-btn text-left p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium">
+									<span class="block font-bold">Par Localisation</span> <span
+										class="text-[10px] font-mono text-slate-500">POST
+										/search/localisation</span>
+								</button>
+								<button type="button" data-smode="criteres"
+									class="smode-btn col-span-2 text-left p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium">
+									<span class="block font-bold">Recherche Avancée
+										Multi-Critères</span> <span
+										class="text-[10px] font-mono text-slate-500">POST
+										/search/criteres (Tous les champs + Statistiques)</span>
+								</button>
+							</div>
+						</div>
+
+						<!-- 1. Recherche par nom -->
+						<form id="form-search-nom"
+							class="smode-form bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+							<div
+								class="flex items-center justify-between border-b border-slate-100 pb-3">
+								<div class="flex items-center gap-2">
+									<span
+										class="method-GET text-xs font-bold px-2.5 py-1 rounded-lg border">GET</span>
+									<code class="text-xs font-mono text-slate-700">/societes/search?nom=...</code>
+								</div>
+								<span class="text-xs text-slate-400">Public</span>
+							</div>
+							<div>
+								<label class="block text-xs font-semibold text-slate-700 mb-1">Dénomination
+									de la société (nom)</label> <input type="text" name="nom"
+									value="HEADED REINFORCEMENT CANADA INC." required
+									class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" />
+							</div>
+							<div class="flex flex-wrap gap-2">
+								<button type="button"
+									onclick="this.form.nom.value='ALPINE RESORTS (1969) LIMITED'"
+									class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg">Ex:
+									ALPINE RESORTS</button>
+								<button type="button"
+									onclick="this.form.nom.value='HEADED REINFORCEMENT CANADA INC.'"
+									class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg">Ex:
+									HEADED REINFORCEMENT</button>
+							</div>
+							<button type="submit"
+								class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-xs transition flex items-center justify-center gap-2">
+								<i data-lucide="search" class="w-4 h-4"></i> Rechercher par nom
+							</button>
+						</form>
+
+						<!-- 2. Recherche par ID -->
+						<form id="form-search-id"
+							class="smode-form hidden bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+							<div
+								class="flex items-center justify-between border-b border-slate-100 pb-3">
+								<div class="flex items-center gap-2">
+									<span
+										class="method-GET text-xs font-bold px-2.5 py-1 rounded-lg border">GET</span>
+									<code class="text-xs font-mono text-slate-700">/societes/{id}</code>
+								</div>
+								<span class="text-xs text-slate-400">Public</span>
+							</div>
+							<div>
+								<label class="block text-xs font-semibold text-slate-700 mb-1">Identifiant
+									UUID de la société (_key)</label> <input type="text" name="id"
+									value="2cbf44b3-60cd-4cf0-852f-15a2975a5d63" required
+									class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+							</div>
+							<button type="submit"
+								class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-xs transition flex items-center justify-center gap-2">
+								<i data-lucide="search" class="w-4 h-4"></i> Consulter la
+								société
+							</button>
+						</form>
+
+						<!-- 3. Recherche par numéro -->
+						<form id="form-search-numero"
+							class="smode-form hidden bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+							<div
+								class="flex items-center justify-between border-b border-slate-100 pb-3">
+								<div class="flex items-center gap-2">
+									<span
+										class="method-POST text-xs font-bold px-2.5 py-1 rounded-lg border">POST</span>
+									<code class="text-xs font-mono text-slate-700">/societes/search/numero</code>
+								</div>
+							</div>
+							<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+								<div>
+									<label class="block text-xs font-semibold text-slate-700 mb-1">Numéro
+										de société (`num_societe`)</label> <input type="text"
+										name="num_societe" value="4353803"
+										class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+								</div>
+								<div>
+									<label class="block text-xs font-semibold text-slate-700 mb-1">Numéro
+										d'entreprise (`num_entreprise`)</label> <input type="text"
+										name="num_entreprise" value="805565470"
+										class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+								</div>
+							</div>
+							<button type="submit"
+								class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-xs transition flex items-center justify-center gap-2">
+								<i data-lucide="hash" class="w-4 h-4"></i> Rechercher par numéro
+							</button>
+						</form>
+
+						<!-- 4. Recherche par régime législatif -->
+						<form id="form-search-regime"
+							class="smode-form hidden bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+							<div
+								class="flex items-center justify-between border-b border-slate-100 pb-3">
+								<div class="flex items-center gap-2">
+									<span
+										class="method-POST text-xs font-bold px-2.5 py-1 rounded-lg border">POST</span>
+									<code class="text-xs font-mono text-slate-700">/societes/search/regime-leg</code>
+								</div>
+							</div>
+							<div>
+								<label class="block text-xs font-semibold text-slate-700 mb-1">Régime
+									législatif (`regime_legislatif`)</label> <input type="text"
+									name="regime_legislatif"
+									value="Loi canadienne sur les sociétés par actions" required
+									class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+							</div>
+							<div>
+								<label class="block text-xs font-semibold text-slate-700 mb-2">Agrégations
+									statistiques demandées (`statistiques`)</label>
+								<div class="flex flex-wrap gap-2" data-stats-group></div>
+							</div>
+							<button type="submit"
+								class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-xs transition flex items-center justify-center gap-2">
+								<i data-lucide="scale" class="w-4 h-4"></i> Rechercher par
+								régime
+							</button>
+						</form>
+
+						<!-- 5. Recherche par statut -->
+						<form id="form-search-statut"
+							class="smode-form hidden bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+							<div
+								class="flex items-center justify-between border-b border-slate-100 pb-3">
+								<div class="flex items-center gap-2">
+									<span
+										class="method-POST text-xs font-bold px-2.5 py-1 rounded-lg border">POST</span>
+									<code class="text-xs font-mono text-slate-700">/societes/search/statut</code>
+								</div>
+							</div>
+							<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+								<div>
+									<label class="block text-xs font-semibold text-slate-700 mb-1">Statut
+										(`statut`)</label> <input type="text" name="statut" value="Actif"
+										required
+										class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+								</div>
+								<div>
+									<label class="block text-xs font-semibold text-slate-700 mb-1">Détails
+										(`details`)</label> <input type="text" name="details"
+										value="Actif - Dissolution en attente (non-conformité)"
+										class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+								</div>
+							</div>
+							<div>
+								<label class="block text-xs font-semibold text-slate-700 mb-2">Agrégations
+									statistiques demandées (`statistiques`)</label>
+								<div class="flex flex-wrap gap-2" data-stats-group
+									data-default-stats="REGIME_LEG,STAT,VILLE"></div>
+							</div>
+							<button type="submit"
+								class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-xs transition flex items-center justify-center gap-2">
+								<i data-lucide="badge-check" class="w-4 h-4"></i> Rechercher par
+								statut
+							</button>
+						</form>
+
+						<!-- 6. Recherche par localisation -->
+						<form id="form-search-localisation"
+							class="smode-form hidden bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+							<div
+								class="flex items-center justify-between border-b border-slate-100 pb-3">
+								<div class="flex items-center gap-2">
+									<span
+										class="method-POST text-xs font-bold px-2.5 py-1 rounded-lg border">POST</span>
+									<code class="text-xs font-mono text-slate-700">/societes/search/localisation</code>
+								</div>
+							</div>
+							<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+								<div>
+									<label class="block text-xs font-semibold text-slate-700 mb-1">Ville
+										(`ville`)</label> <input type="text" name="ville" value="OTTAWA"
+										class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+								</div>
+								<div>
+									<label class="block text-xs font-semibold text-slate-700 mb-1">Province
+										(`province`)</label> <input type="text" name="province" value="ON"
+										class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+								</div>
+								<div>
+									<label class="block text-xs font-semibold text-slate-700 mb-1">Pays
+										(`pays`)</label> <input type="text" name="pays" value="CA"
+										class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
+								</div>
+							</div>
+							<div>
+								<label class="block text-xs font-semibold text-slate-700 mb-2">Agrégations
+									statistiques demandées (`statistiques`)</label>
+								<div class="flex flex-wrap gap-2" data-stats-group></div>
+							</div>
+							<button type="submit"
+								class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-xs transition flex items-center justify-center gap-2">
+								<i data-lucide="map-pin" class="w-4 h-4"></i> Rechercher par
+								localisation
+							</button>
+						</form>
+
+						<!-- 7. Recherche avancée multi-critères -->
+						<form id="form-search-criteres"
+							class="smode-form hidden bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+							<div
+								class="flex items-center justify-between border-b border-slate-100 pb-3">
+								<div class="flex items-center gap-2">
+									<span
+										class="method-POST text-xs font-bold px-2.5 py-1 rounded-lg border">POST</span>
+									<code class="text-xs font-mono text-slate-700">/societes/search/criteres</code>
+								</div>
+								<button type="button" onclick="clearCriteresForm()"
+									class="text-xs text-indigo-600 hover:underline">Vider
+									les champs</button>
+							</div>
+
+							<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+								<div>
+									<label class="block text-xs font-medium text-slate-600 mb-1">Clé
+										UUID (`_key`)</label> <input type="text" name="_key"
+										value="0d10ff73-4bf6-4984-bf46-23e7a1930004"
+										class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-xs" />
+								</div>
+								<div>
+									<label class="block text-xs font-medium text-slate-600 mb-1">Dénomination
+										(`denomination`)</label> <input type="text" name="denomination"
+										value="ALPINE RESORTS (1969) LIMITED"
+										class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+								</div>
+								<div>
+									<label class="block text-xs font-medium text-slate-600 mb-1">Numéro
+										société (`num_societe`)</label> <input type="text" name="num_societe"
+										value="305251"
+										class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-xs" />
+								</div>
+								<div>
+									<label class="block text-xs font-medium text-slate-600 mb-1">Numéro
+										entreprise (`num_entreprise`)</label> <input type="text"
+										name="num_entreprise" value="" placeholder="Optionnel"
+										class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-xs" />
+								</div>
+								<div>
+									<label class="block text-xs font-medium text-slate-600 mb-1">Date
+										anniversaire</label> <input type="date" name="date_anniversaire"
+										value="1969-11-05"
+										class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+								</div>
+								<div>
+									<label class="block text-xs font-medium text-slate-600 mb-1">Année
+										dernier dépôt</label> <input type="number" name="annee_dernier_depot"
+										value="" placeholder="ex: 2025"
+										class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+								</div>
+								<div>
+									<label class="block text-xs font-medium text-slate-600 mb-1">Date
+										dernière assemblée</label> <input type="date"
+										name="date_dernier_assemblee" value=""
+										class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+								</div>
+								<div>
+									<label class="block text-xs font-medium text-slate-600 mb-1">Rue
+										(`rue`)</label> <input type="text" name="rue"
+										value="800 DORCHESTER BLVD WEST"
+										class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+								</div>
+								<div>
+									<label class="block text-xs font-medium text-slate-600 mb-1">Complément
+										rue (`complement_rue`)</label> <input type="text"
+										name="complement_rue" value=""
+										class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+								</div>
+								<div>
+									<label class="block text-xs font-medium text-slate-600 mb-1">Code
+										postal (`code_postal`)</label> <input type="text" name="code_postal"
+										value="" placeholder="Optionnel"
+										class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+								</div>
+							</div>
+
+							<!-- Sous-objets JSON -->
+							<div
+								class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
+								<div
+									class="p-3 bg-slate-50 rounded-xl border border-slate-200/80 space-y-2">
+									<p class="text-xs font-bold text-slate-700">Régime
+										législatif</p>
+									<input type="text" name="reg_key"
+										value="22c8c4ed-04d3-4a2d-9d6d-dcf1f0242e23"
+										placeholder="_key"
+										class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono text-[11px]" />
+									<input type="text" name="reg_regime"
+										value="Loi sur les corporations canadiennes partie I - corporations privées"
+										placeholder="regime"
+										class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+								</div>
+								<div
+									class="p-3 bg-slate-50 rounded-xl border border-slate-200/80 space-y-2">
+									<p class="text-xs font-bold text-slate-700">Statut société</p>
+									<input type="text" name="stat_key"
+										value="2874cfc4-6fe4-4afd-9392-268837db4823"
+										placeholder="_key"
+										class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono text-[11px]" />
+									<input type="text" name="stat_statut" value="Dissoute"
+										placeholder="statut"
+										class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+									<input type="text" name="stat_details" value=""
+										placeholder="details"
+										class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+								</div>
+								<div
+									class="p-3 bg-slate-50 rounded-xl border border-slate-200/80 space-y-2">
+									<p class="text-xs font-bold text-slate-700">Ville siège</p>
+									<input type="text" name="ville_key"
+										value="a4b0694f-fcea-41fc-aa56-b8985704f01d"
+										placeholder="_key"
+										class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono text-[11px]" />
+									<div class="grid grid-cols-3 gap-1.5">
+										<input type="text" name="ville_nom" value="MONTREAL 101"
+											placeholder="ville"
+											class="col-span-3 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+										<input type="text" name="ville_prov" value="QC"
+											placeholder="prov"
+											class="col-span-1 px-2 py-1.5 rounded-lg border border-slate-300 text-xs" />
+										<input type="text" name="ville_pays" value="CA"
+											placeholder="pays"
+											class="col-span-2 px-2 py-1.5 rounded-lg border border-slate-300 text-xs" />
+									</div>
+								</div>
+							</div>
+
+							<div>
+								<label class="block text-xs font-semibold text-slate-700 mb-2">Agrégations
+									statistiques (`statistiques`)</label>
+								<div class="flex flex-wrap gap-2" data-stats-group></div>
+							</div>
+
+							<button type="submit"
+								class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-xs transition flex items-center justify-center gap-2">
+								<i data-lucide="sliders-horizontal" class="w-4 h-4"></i> Lancer
+								la recherche multi-critères
+							</button>
+						</form>
+					</div>
+
+					<!-- SOUS-ONGLET 1.2 : CRÉATION & MODIFICATION COMPLÈTE (POST / PUT) -->
+					<div id="subtab-soc-crud" class="subtab-panel hidden space-y-5">
+						<form id="form-societe-upsert"
+							class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+							<div
+								class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+								<div class="flex items-center gap-2">
+									<span id="upsertBadge"
+										class="method-POST text-xs font-bold px-2.5 py-1 rounded-lg border">POST</span>
+									<code id="upsertEndpoint"
+										class="text-xs font-mono text-slate-700">/societes</code>
+								</div>
+								<div class="flex items-center gap-2">
+									<label class="text-xs font-medium text-slate-600">Action
+										:</label> <select id="upsertMethodSelect"
+										class="text-xs font-semibold border border-slate-300 rounded-lg px-2.5 py-1.5 bg-slate-50">
+										<option value="POST">Créer (POST /societes)</option>
+										<option value="PUT">Modifier (PUT /societes/{id})</option>
+									</select>
+								</div>
+							</div>
+
+							<!-- Champ ID affiché uniquement en PUT -->
+							<div id="upsertIdContainer"
+								class="hidden bg-amber-50/70 border border-amber-200 p-3 rounded-xl">
+								<label class="block text-xs font-semibold text-amber-900 mb-1">ID
+									de la société à remplacer (`{id}`)</label> <input type="text"
+									name="target_id" value="86a8e4c4-dda6-4c6c-93e8-82fae8e5d296"
+									class="w-full px-3 py-2 rounded-lg border border-amber-300 font-mono text-xs bg-white" />
+							</div>
+
+							<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+								<div>
+									<label class="block text-xs font-semibold text-slate-700 mb-1">Numéro
+										société *</label> <input type="text" name="num_societe"
+										value="0000000" required
+										class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm" />
+								</div>
+								<div>
+									<label class="block text-xs font-semibold text-slate-700 mb-1">Numéro
+										entreprise *</label> <input type="text" name="num_entreprise"
+										value="11111111" required
+										class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm" />
+								</div>
+								<div>
+									<label class="block text-xs font-semibold text-slate-700 mb-1">Dénomination
+										*</label> <input type="text" name="denomination" value="Test" required
+										class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+								</div>
+								<div>
+									<label class="block text-xs font-semibold text-slate-700 mb-1">Date
+										anniversaire</label> <input type="date" name="date_anniversaire"
+										value="2026-01-01"
+										class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+								</div>
+								<div>
+									<label class="block text-xs font-semibold text-slate-700 mb-1">Année
+										dernier dépôt</label> <input type="number" name="annee_dernier_depot"
+										value="2025"
+										class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+								</div>
+								<div>
+									<label class="block text-xs font-semibold text-slate-700 mb-1">Date
+										dernière assemblée</label> <input type="date"
+										name="date_dernier_assemblee" value="2026-01-02"
+										class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+								</div>
+							</div>
+
+							<div
+								class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
+								<div>
+									<label class="block text-xs font-semibold text-slate-700 mb-1">Rue</label>
+									<input type="text" name="rue" value="rue 1"
+										class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+								</div>
+								<div>
+									<label class="block text-xs font-semibold text-slate-700 mb-1">Complément
+										de rue</label> <input type="text" name="complement_rue"
+										value="com rue 1"
+										class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+								</div>
+								<div>
+									<label class="block text-xs font-semibold text-slate-700 mb-1">Code
+										postal</label> <input type="text" name="code_postal" value="T2Y"
+										class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm" />
+								</div>
+							</div>
+
+							<div
+								class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
+								<div
+									class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+									<span class="text-xs font-bold text-slate-700 block">Statut
+										de société</span> <input type="text" name="statut" value="Dissoute"
+										placeholder="Statut"
+										class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+									<input type="text" name="details"
+										value="Dissoute pour non-conformité" placeholder="Détails"
+										class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+								</div>
+								<div
+									class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+									<span class="text-xs font-bold text-slate-700 block">Régime
+										législatif</span> <input type="text" name="regime"
+										value="Loi canadienne sur les sociétés par actions"
+										placeholder="Régime"
+										class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+								</div>
+								<div
+									class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+									<span class="text-xs font-bold text-slate-700 block">Ville
+										siège</span> <input type="text" name="ville" value="MONCTON"
+										placeholder="Ville"
+										class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+									<div class="grid grid-cols-2 gap-1.5">
+										<input type="text" name="province" value="NB"
+											placeholder="Province"
+											class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+										<input type="text" name="pays" value="CA" placeholder="Pays"
+											class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+									</div>
+								</div>
+							</div>
+
+							<button type="submit"
+								class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-xs transition flex items-center gap-2">
+								<i data-lucide="save" class="w-4 h-4"></i> Enregistrer la
+								société
+							</button>
+						</form>
+					</div>
+
+					<!-- SOUS-ONGLET 1.3 : MODIFICATIONS PARTIELLES (PATCH) -->
+					<div id="subtab-soc-patch" class="subtab-panel hidden space-y-4">
+						<div
+							class="bg-purple-50 border border-purple-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center gap-3">
+							<div class="flex-1">
+								<label class="block text-xs font-bold text-purple-900 mb-1">ID
+									cible commun pour les opérations PATCH (`{id}`)</label> <input
+									id="patchCommonId" type="text"
+									value="86a8e4c4-dda6-4c6c-93e8-82fae8e5d296"
+									class="w-full px-3 py-2 rounded-xl border border-purple-300 font-mono text-xs bg-white focus:ring-2 focus:ring-purple-500 outline-none" />
+							</div>
+							<p class="text-xs text-purple-700 sm:max-w-xs">Toutes les
+								requêtes ci-dessous utilisent cet identifiant et requièrent le
+								Bearer Token.</p>
+						</div>
+
+						<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+							<!-- PATCH Régime Législatif -->
+							<form id="form-patch-regime"
+								class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+								<div
+									class="flex items-center gap-2 border-b border-slate-100 pb-2">
+									<span
+										class="method-PATCH text-xs font-bold px-2 py-0.5 rounded-md border">PATCH</span>
+									<code class="text-[11px] font-mono text-slate-600">/{id}/regime-leg</code>
+								</div>
+								<div>
+									<label class="block text-xs font-semibold text-slate-700 mb-1">Nouveau
+										régime législatif</label> <input type="text" name="regime_legislatif"
+										value="Loi sur les corporations canadiennes - partie II"
+										required
+										class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+								</div>
+								<button type="submit"
+									class="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs py-2 rounded-xl transition">Mettre
+									à jour le régime</button>
+							</form>
+
+							<!-- PATCH Statut -->
+							<form id="form-patch-statut"
+								class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+								<div
+									class="flex items-center gap-2 border-b border-slate-100 pb-2">
+									<span
+										class="method-PATCH text-xs font-bold px-2 py-0.5 rounded-md border">PATCH</span>
+									<code class="text-[11px] font-mono text-slate-600">/{id}/statut</code>
+								</div>
+								<div class="space-y-2">
+									<input type="text" name="statut" value="Actif"
+										placeholder="Statut" required
+										class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs" />
+									<input type="text" name="details"
+										value="Actif - Dissolution en attente (non-conformité)"
+										placeholder="Détails"
+										class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs" />
+								</div>
+								<button type="submit"
+									class="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs py-2 rounded-xl transition">Mettre
+									à jour le statut</button>
+							</form>
+
+							<!-- PATCH Description -->
+							<form id="form-patch-description"
+								class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+								<div
+									class="flex items-center gap-2 border-b border-slate-100 pb-2">
+									<span
+										class="method-PATCH text-xs font-bold px-2 py-0.5 rounded-md border">PATCH</span>
+									<code class="text-[11px] font-mono text-slate-600">/{id}/description</code>
+								</div>
+								<div class="grid grid-cols-2 gap-2">
+									<input type="text" name="num_entreprise" value="555"
+										placeholder="num_entreprise"
+										class="px-2.5 py-1.5 rounded-lg border border-slate-300 font-mono text-xs" />
+									<input type="text" name="denomination" value="eeee"
+										placeholder="denomination"
+										class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+									<input type="date" name="date_anniversaire" value="2026-01-02"
+										class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+									<input type="number" name="annee_dernier_depot" value="2025"
+										placeholder="Année dépôt"
+										class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+									<input type="date" name="date_dernier_assemblee"
+										value="2026-01-01"
+										class="col-span-2 px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+								</div>
+								<button type="submit"
+									class="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs py-2 rounded-xl transition">Mettre
+									à jour la description</button>
+							</form>
+
+							<!-- PATCH Adresse -->
+							<form id="form-patch-adresse"
+								class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+								<div
+									class="flex items-center gap-2 border-b border-slate-100 pb-2">
+									<span
+										class="method-PATCH text-xs font-bold px-2 py-0.5 rounded-md border">PATCH</span>
+									<code class="text-[11px] font-mono text-slate-600">/{id}/adresse</code>
+								</div>
+								<div class="grid grid-cols-2 gap-2">
+									<input type="text" name="rue" value="Steles" placeholder="rue"
+										class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+									<input type="text" name="complement_rue" value="Ave"
+										placeholder="complement_rue"
+										class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+									<input type="text" name="code_postal" value="T2Z"
+										placeholder="code_postal"
+										class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+									<input type="text" name="ville" value="MONCTON"
+										placeholder="ville"
+										class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+									<input type="text" name="province" value="NB"
+										placeholder="province"
+										class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+									<input type="text" name="pays" value="CA" placeholder="pays"
+										class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+								</div>
+								<button type="submit"
+									class="w-full bg-purple-600 hover:bg-purple-700 text-white font-semibold text-xs py-2 rounded-xl transition">Mettre
+									à jour l'adresse</button>
+							</form>
+						</div>
+					</div>
+
+					<!-- SOUS-ONGLET 1.4 : IMPORT CSV, SUPPRESSION & PURGE -->
+					<div id="subtab-soc-admin" class="subtab-panel hidden space-y-4">
+						<!-- Import CSV -->
+						<form id="form-import-csv"
+							class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+							<div
+								class="flex items-center justify-between border-b border-slate-100 pb-3">
+								<div class="flex items-center gap-2">
+									<span
+										class="method-POST text-xs font-bold px-2.5 py-1 rounded-lg border">POST</span>
+									<code class="text-xs font-mono text-slate-700">/societes/importer</code>
+								</div>
+								<span class="text-xs text-slate-400">multipart/form-data</span>
+							</div>
+							<div
+								class="border-2 border-dashed border-slate-300 rounded-xl p-5 text-center hover:border-indigo-400 transition bg-slate-50/50">
+								<i data-lucide="file-spreadsheet"
+									class="w-8 h-8 text-indigo-500 mx-auto mb-2"></i> <label
+									class="block text-sm font-semibold text-slate-700 mb-1 cursor-pointer">
+									Sélectionnez votre fichier <code class="text-indigo-600">corporations.csv</code>
+								</label> <input type="file" id="csvFileInput" name="file"
+									accept=".csv,text/csv"
+									class="mt-2 block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer" />
+							</div>
+							<button type="submit"
+								class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl shadow-xs transition flex items-center gap-2">
+								<i data-lucide="upload" class="w-4 h-4"></i> Importer le fichier
+								CSV
+							</button>
+						</form>
+
+						<!-- Supprimer une société -->
+						<form id="form-delete-societe"
+							class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+							<div
+								class="flex items-center gap-2 border-b border-slate-100 pb-3">
+								<span
+									class="method-DELETE text-xs font-bold px-2.5 py-1 rounded-lg border">DELETE</span>
+								<code class="text-xs font-mono text-slate-700">/societes/{id}</code>
+							</div>
+							<div class="flex flex-col sm:flex-row gap-3">
+								<input type="text" name="id"
+									value="86a8e4c4-dda6-4c6c-93e8-82fae8e5d296" required
+									placeholder="UUID de la société à supprimer"
+									class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 font-mono text-xs" />
+								<button type="submit"
+									class="bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs px-5 py-2.5 rounded-xl transition flex items-center justify-center gap-2">
+									<i data-lucide="trash-2" class="w-4 h-4"></i> Supprimer la
+									société
+								</button>
+							</div>
+						</form>
+
+						<!-- Purger toutes les sociétés -->
+						<div
+							class="bg-rose-50 border border-rose-200 p-5 rounded-2xl space-y-3">
+							<div class="flex items-center justify-between">
+								<div class="flex items-center gap-2">
+									<span
+										class="method-DELETE text-xs font-bold px-2.5 py-1 rounded-lg border">DELETE</span>
+									<code class="text-xs font-mono text-rose-900">/societes/purger</code>
+								</div>
+								<span class="text-xs font-bold text-rose-700 uppercase">Zone
+									dangereuse</span>
+							</div>
+							<p class="text-xs text-rose-800">Cette action supprime
+								irréversiblement l'ensemble des sociétés enregistrées dans la
+								base de données.</p>
+							<button id="btnPurgerSocietes" type="button"
+								class="bg-rose-700 hover:bg-rose-800 text-white font-semibold text-xs px-4 py-2.5 rounded-xl shadow-xs transition flex items-center gap-2">
+								<i data-lucide="alert-triangle" class="w-4 h-4"></i> Purger
+								toutes les sociétés
+							</button>
+						</div>
+					</div>
+				</div>
+
+				<!-- ========================================================= -->
+				<!-- SECTION 2 : RÉGIMES LÉGISLATIFS (/regimes-leg)            -->
+				<!-- ========================================================= -->
+				<div id="section-regimes" class="resource-section hidden space-y-5">
+					<div class="flex flex-wrap items-center justify-between gap-2">
+						<div>
+							<h2
+								class="text-xl font-bold text-slate-900 flex items-center gap-2">
+								<i data-lucide="scale" class="w-5 h-5 text-indigo-600"></i>
+								Régimes Législatifs
+							</h2>
+							<p class="text-sm text-slate-500 font-mono">/v1/api/regimes-leg</p>
+						</div>
+						<button onclick="executeApiCall('GET', '/regimes-leg')"
+							class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs px-4 py-2.5 rounded-xl shadow-xs flex items-center gap-2">
+							<i data-lucide="list" class="w-4 h-4"></i> Lister tous les
+							régimes (GET)
+						</button>
+					</div>
+
+					<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+						<!-- GET by ID -->
+						<form id="form-regime-get-id"
+							class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+							<div
+								class="flex items-center gap-2 border-b border-slate-100 pb-2">
+								<span
+									class="method-GET text-xs font-bold px-2 py-0.5 rounded-md border">GET</span>
+								<code class="text-xs font-mono text-slate-700">/regimes-leg/{id}</code>
+							</div>
+							<input type="text" name="id"
+								value="126d2199-dcb1-4e82-930e-410ec39c0c27" required
+								class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-xs" />
+							<button type="submit"
+								class="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs py-2 rounded-xl">Rechercher
+								par ID</button>
+						</form>
+
+						<!-- POST Create -->
+						<form id="form-regime-create"
+							class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+							<div
+								class="flex items-center gap-2 border-b border-slate-100 pb-2">
+								<span
+									class="method-POST text-xs font-bold px-2 py-0.5 rounded-md border">POST</span>
+								<code class="text-xs font-mono text-slate-700">/regimes-leg</code>
+							</div>
+							<input type="text" name="regime" value="nouveau reg leg"
+								placeholder="Intitulé du régime" required
+								class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+							<button type="submit"
+								class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs py-2 rounded-xl">Créer
+								le régime</button>
+						</form>
+
+						<!-- PUT Update -->
+						<form id="form-regime-update"
+							class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+							<div
+								class="flex items-center gap-2 border-b border-slate-100 pb-2">
+								<span
+									class="method-PUT text-xs font-bold px-2 py-0.5 rounded-md border">PUT</span>
+								<code class="text-xs font-mono text-slate-700">/regimes-leg/{id}</code>
+							</div>
+							<input type="text" name="id"
+								value="f42cb875-04c1-4df3-b430-97c7a272a1ef"
+								placeholder="UUID du régime" required
+								class="w-full px-3 py-1.5 rounded-xl border border-slate-300 font-mono text-xs" />
+							<input type="text" name="regime" value="reg leg modifie"
+								placeholder="Nouveau libellé" required
+								class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs" />
+							<button type="submit"
+								class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs py-2 rounded-xl">Modifier
+								le régime</button>
+						</form>
+
+						<!-- DELETE -->
+						<form id="form-regime-delete"
+							class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+							<div
+								class="flex items-center gap-2 border-b border-slate-100 pb-2">
+								<span
+									class="method-DELETE text-xs font-bold px-2 py-0.5 rounded-md border">DELETE</span>
+								<code class="text-xs font-mono text-slate-700">/regimes-leg/{id}</code>
+							</div>
+							<input type="text" name="id"
+								value="f42cb875-04c1-4df3-b430-97c7a272a1ef"
+								placeholder="UUID à supprimer" required
+								class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-xs" />
+							<button type="submit"
+								class="w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs py-2 rounded-xl">Supprimer
+								le régime</button>
+						</form>
+					</div>
+				</div>
+
+				<!-- ========================================================= -->
+				<!-- SECTION 3 : VILLES SIÈGES (/villes-sieges)                -->
+				<!-- ========================================================= -->
+				<div id="section-villes" class="resource-section hidden space-y-5">
+					<div class="flex flex-wrap items-center justify-between gap-2">
+						<div>
+							<h2
+								class="text-xl font-bold text-slate-900 flex items-center gap-2">
+								<i data-lucide="map-pin" class="w-5 h-5 text-indigo-600"></i>
+								Villes Sièges
+							</h2>
+							<p class="text-sm text-slate-500 font-mono">/v1/api/villes-sieges</p>
+						</div>
+						<button onclick="executeApiCall('GET', '/villes-sieges')"
+							class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs px-4 py-2.5 rounded-xl shadow-xs flex items-center gap-2">
+							<i data-lucide="list" class="w-4 h-4"></i> Lister toutes les
+							villes (GET)
+						</button>
+					</div>
+
+					<!-- Recherche par Pays / Province -->
+					<form id="form-ville-search"
+						class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+						<div
+							class="flex items-center gap-2 border-b border-slate-100 pb-2">
+							<span
+								class="method-GET text-xs font-bold px-2 py-0.5 rounded-md border">GET</span>
+							<code class="text-xs font-mono text-slate-700">/villes-sieges/search?pays=...&province=...</code>
+						</div>
+						<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+							<div>
+								<label class="block text-xs font-semibold text-slate-700 mb-1">Pays
+									(`pays`)</label> <input type="text" name="pays" value="CA"
+									placeholder="ex: CA"
+									class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+							</div>
+							<div>
+								<label class="block text-xs font-semibold text-slate-700 mb-1">Province
+									(`province` - optionnel)</label> <input type="text" name="province"
+									value="AB" placeholder="ex: AB, QC, ON"
+									class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+							</div>
+						</div>
+						<button type="submit"
+							class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs px-4 py-2 rounded-xl">Filtrer
+							les villes</button>
+					</form>
+
+					<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+						<!-- GET by ID -->
+						<form id="form-ville-get-id"
+							class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+							<div
+								class="flex items-center gap-2 border-b border-slate-100 pb-2">
+								<span
+									class="method-GET text-xs font-bold px-2 py-0.5 rounded-md border">GET</span>
+								<code class="text-xs font-mono text-slate-700">/villes-sieges/{id}</code>
+							</div>
+							<input type="text" name="id"
+								value="ba46e87b-e804-4ef3-8635-a276fa914772" required
+								class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-xs" />
+							<button type="submit"
+								class="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs py-2 rounded-xl">Rechercher
+								par ID</button>
+						</form>
+
+						<!-- POST Create -->
+						<form id="form-ville-create"
+							class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+							<div
+								class="flex items-center gap-2 border-b border-slate-100 pb-2">
+								<span
+									class="method-POST text-xs font-bold px-2 py-0.5 rounded-md border">POST</span>
+								<code class="text-xs font-mono text-slate-700">/villes-sieges</code>
+							</div>
+							<div class="grid grid-cols-3 gap-2">
+								<input type="text" name="ville" value="Douala"
+									placeholder="Ville" required
+									class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+								<input type="text" name="province" value="Littoral"
+									placeholder="Province" required
+									class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+								<input type="text" name="pays" value="Cameroun"
+									placeholder="Pays" required
+									class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+							</div>
+							<button type="submit"
+								class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs py-2 rounded-xl">Créer
+								la ville</button>
+						</form>
+
+						<!-- PUT Update -->
+						<form id="form-ville-update"
+							class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+							<div
+								class="flex items-center gap-2 border-b border-slate-100 pb-2">
+								<span
+									class="method-PUT text-xs font-bold px-2 py-0.5 rounded-md border">PUT</span>
+								<code class="text-xs font-mono text-slate-700">/villes-sieges/{id}</code>
+							</div>
+							<input type="text" name="id"
+								value="c2aed296-995d-409d-b468-1106482415f9"
+								placeholder="UUID de la ville" required
+								class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-mono text-xs" />
+							<div class="grid grid-cols-3 gap-2">
+								<input type="text" name="ville" value="Bamenda"
+									placeholder="Ville" required
+									class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+								<input type="text" name="province" value="NE"
+									placeholder="Province" required
+									class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+								<input type="text" name="pays" value="Cameroun"
+									placeholder="Pays" required
+									class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs" />
+							</div>
+							<button type="submit"
+								class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs py-2 rounded-xl">Modifier
+								la ville</button>
+						</form>
+
+						<!-- DELETE -->
+						<form id="form-ville-delete"
+							class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+							<div
+								class="flex items-center gap-2 border-b border-slate-100 pb-2">
+								<span
+									class="method-DELETE text-xs font-bold px-2 py-0.5 rounded-md border">DELETE</span>
+								<code class="text-xs font-mono text-slate-700">/villes-sieges/{id}</code>
+							</div>
+							<input type="text" name="id"
+								value="c2aed296-995d-409d-b468-1106482415f9"
+								placeholder="UUID à supprimer" required
+								class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-xs" />
+							<button type="submit"
+								class="w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs py-2 rounded-xl">Supprimer
+								la ville</button>
+						</form>
+					</div>
+				</div>
+
+				<!-- ========================================================= -->
+				<!-- SECTION 4 : STATUTS DE SOCIÉTÉ (/statuts-soc)             -->
+				<!-- ========================================================= -->
+				<div id="section-statuts" class="resource-section hidden space-y-5">
+					<div class="flex flex-wrap items-center justify-between gap-2">
+						<div>
+							<h2
+								class="text-xl font-bold text-slate-900 flex items-center gap-2">
+								<i data-lucide="badge-check" class="w-5 h-5 text-indigo-600"></i>
+								Statuts de Société
+							</h2>
+							<p class="text-sm text-slate-500 font-mono">/v1/api/statuts-soc</p>
+						</div>
+						<button onclick="executeApiCall('GET', '/statuts-soc')"
+							class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs px-4 py-2.5 rounded-xl shadow-xs flex items-center gap-2">
+							<i data-lucide="list" class="w-4 h-4"></i> Lister tous les
+							statuts (GET)
+						</button>
+					</div>
+
+					<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+						<!-- GET by ID -->
+						<form id="form-statut-get-id"
+							class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+							<div
+								class="flex items-center gap-2 border-b border-slate-100 pb-2">
+								<span
+									class="method-GET text-xs font-bold px-2 py-0.5 rounded-md border">GET</span>
+								<code class="text-xs font-mono text-slate-700">/statuts-soc/{id}</code>
+							</div>
+							<input type="text" name="id"
+								value="f0b26de1-ffba-453b-bf48-b76910891139" required
+								class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-xs" />
+							<button type="submit"
+								class="w-full bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs py-2 rounded-xl">Rechercher
+								par ID</button>
+						</form>
+
+						<!-- POST Create -->
+						<form id="form-statut-create"
+							class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+							<div
+								class="flex items-center gap-2 border-b border-slate-100 pb-2">
+								<span
+									class="method-POST text-xs font-bold px-2 py-0.5 rounded-md border">POST</span>
+								<code class="text-xs font-mono text-slate-700">/statuts-soc</code>
+							</div>
+							<div class="space-y-2">
+								<input type="text" name="statut" value="Nouveau statut"
+									placeholder="Statut" required
+									class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs" />
+								<input type="text" name="details"
+									value="Details du nouveau statut" placeholder="Détails"
+									class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs" />
+							</div>
+							<button type="submit"
+								class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs py-2 rounded-xl">Créer
+								le statut</button>
+						</form>
+
+						<!-- PUT Update -->
+						<form id="form-statut-update"
+							class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+							<div
+								class="flex items-center gap-2 border-b border-slate-100 pb-2">
+								<span
+									class="method-PUT text-xs font-bold px-2 py-0.5 rounded-md border">PUT</span>
+								<code class="text-xs font-mono text-slate-700">/statuts-soc/{id}</code>
+							</div>
+							<input type="text" name="id"
+								value="c2856595-5016-4912-8b50-108b0f2f6950"
+								placeholder="UUID du statut" required
+								class="w-full px-3 py-1.5 rounded-lg border border-slate-300 font-mono text-xs" />
+							<div class="space-y-2">
+								<input type="text" name="statut" value="Nouveau statut"
+									placeholder="Statut" required
+									class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs" />
+								<input type="text" name="details"
+									value="Details du nouveau statut modifiee"
+									placeholder="Détails"
+									class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs" />
+							</div>
+							<button type="submit"
+								class="w-full bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs py-2 rounded-xl">Modifier
+								le statut</button>
+						</form>
+
+						<!-- DELETE -->
+						<form id="form-statut-delete"
+							class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs space-y-3">
+							<div
+								class="flex items-center gap-2 border-b border-slate-100 pb-2">
+								<span
+									class="method-DELETE text-xs font-bold px-2 py-0.5 rounded-md border">DELETE</span>
+								<code class="text-xs font-mono text-slate-700">/statuts-soc/{id}</code>
+							</div>
+							<input type="text" name="id"
+								value="c2856595-5016-4912-8b50-108b0f2f6950"
+								placeholder="UUID à supprimer" required
+								class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-xs" />
+							<button type="submit"
+								class="w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs py-2 rounded-xl">Supprimer
+								le statut</button>
+						</form>
+					</div>
+				</div>
+
+			</section>
+
+			<!-- Colonne Inspecteur de Réponses & Visualisation (5 cols sur xl) -->
+			<section
+				class="xl:col-span-5 bg-slate-100/80 p-4 sm:p-6 flex flex-col min-h-[500px]">
+				<!-- En-tête de réponse -->
+				<div
+					class="bg-white rounded-2xl border border-slate-200 shadow-xs p-4 mb-4">
+					<div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+						<span
+							class="text-xs font-bold uppercase tracking-wider text-slate-400">Réponse
+							du serveur</span>
+						<div class="flex items-center gap-2">
+							<span id="responseStatusBadge"
+								class="hidden text-xs font-mono font-bold px-2.5 py-0.5 rounded-full">200
+								OK</span> <span id="responseTimeBadge"
+								class="hidden text-xs font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">0
+								ms</span>
+						</div>
+					</div>
+					<div id="requestSummaryBar"
+						class="text-xs font-mono text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-200/80 truncate">
+						En attente d'une requête...</div>
+				</div>
+
+				<!-- Alerte Erreur Réseau / CORS avec bouton bascule rapide -->
+				<div id="networkErrorBox"
+					class="hidden bg-rose-50 border border-rose-200 rounded-2xl p-4 mb-4 space-y-2.5">
+					<div class="flex items-start gap-2.5">
+						<i data-lucide="wifi-off"
+							class="w-5 h-5 text-rose-600 shrink-0 mt-0.5"></i>
+						<div class="text-xs text-rose-900 space-y-1">
+							<p class="font-bold text-sm">Impossible de joindre le serveur
+								API</p>
+							<p id="networkErrorDetail">
+								Le serveur local
+								<code class="font-mono bg-rose-100 px-1 rounded">http://localhost:8084</code>
+								est inaccessible ou bloque les requêtes cross-origin (CORS).
+							</p>
+							<p class="text-rose-700">Vérifiez que votre backend Spring
+								Boot / Quarkus / Node est démarré sur le port 8084, ou activez
+								le mode simulation pour tester l'interface.</p>
+						</div>
+					</div>
+					<button type="button" onclick="enableDemoAndRetry()"
+						class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs py-2.5 px-4 rounded-xl shadow-xs transition flex items-center justify-center gap-2">
+						<i data-lucide="sparkles" class="w-4 h-4"></i> Activer le Mode
+						Données Simulées et relancer
+					</button>
+				</div>
+
+				<!-- Onglets de visualisation (Tableau structuré / JSON Brut / En-têtes) -->
+				<div
+					class="flex-1 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col overflow-hidden">
+					<div
+						class="flex items-center justify-between px-4 py-2.5 border-b border-slate-200 bg-slate-50/70">
+						<div class="flex gap-1.5">
+							<button data-rview="json"
+								class="rview-btn active px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70">JSON
+								Brut</button>
+							<button data-rview="headers"
+								class="rview-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70">En-têtes</button>
+						</div>
+						<button id="copyJsonBtn" type="button"
+							class="text-xs font-medium text-slate-600 hover:text-indigo-600 flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-100">
+							<i data-lucide="copy" class="w-3.5 h-3.5"></i> <span
+								id="copyBtnLabel">Copier JSON</span>
+						</button>
+					</div>
+
+					<!-- Contenu Vue JSON Brut -->
+					<div id="rview-json"
+						class="rview-panel flex-1 overflow-auto bg-slate-900 text-emerald-300 p-4 font-mono text-xs">
+						<pre id="rawJsonOutput" class="whitespace-pre-wrap break-words">// En attente d'une réponse...</pre>
+					</div>
+
+					<!-- Contenu Vue En-têtes -->
+					<div id="rview-headers"
+						class="rview-panel hidden flex-1 overflow-auto p-4 text-xs space-y-4">
+						<div>
+							<h4 class="font-bold text-slate-700 mb-1.5">En-têtes envoyés
+								(Request Headers)</h4>
+							<pre id="sentHeadersOutput"
+								class="bg-slate-50 p-3 rounded-xl border border-slate-200 font-mono text-slate-700 whitespace-pre-wrap">-</pre>
+						</div>
+						<div>
+							<h4 class="font-bold text-slate-700 mb-1.5">En-têtes reçus
+								(Response Headers)</h4>
+							<pre id="receivedHeadersOutput"
+								class="bg-slate-50 p-3 rounded-xl border border-slate-200 font-mono text-slate-700 whitespace-pre-wrap">-</pre>
+						</div>
+					</div>
+				</div>
+			</section>
+		</main>
+	</div>
+
+	<!-- Modale de confirmation personnalisée (remplace confirm()) -->
+	<div id="confirmModal"
+		class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+		<div
+			class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 space-y-4">
+			<div class="flex items-center gap-3 text-rose-600">
+				<div class="p-2.5 bg-rose-100 rounded-xl">
+					<i data-lucide="alert-triangle" class="w-6 h-6"></i>
+				</div>
+				<h3 id="confirmTitle" class="text-lg font-bold text-slate-900">Confirmer
+					l'action</h3>
 			</div>
-			<div class="table-wrap">
-				<table>
-					<thead>
-						<tr>
-							<th>Dénomination</th>
-							<th>N° société</th>
-							<th>N° entreprise</th>
-							<th>Statut</th>
-							<th>Régime législatif</th>
-							<th>Ville</th>
-						</tr>
-					</thead>
-					<tbody id="results">
-						<tr>
-							<td colspan="6" class="empty">Lancez une recherche pour
-								afficher les sociétés.</td>
-						</tr>
-					</tbody>
-				</table>
+			<p id="confirmMessage" class="text-sm text-slate-600">Êtes-vous
+				sûr de vouloir continuer ?</p>
+			<div class="flex justify-end gap-2.5 pt-2">
+				<button id="confirmCancelBtn" type="button"
+					class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">Annuler</button>
+				<button id="confirmAcceptBtn" type="button"
+					class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-xs">Confirmer
+					la suppression</button>
 			</div>
-		</section>
-		<footer>Répertoire des sociétés · Interface connectée à l'API
-			locale</footer>
-	</main>
+		</div>
+	</div>
+
+	<!-- Toast de notification -->
+	<div id="toast"
+		class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 border border-slate-700">
+		<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+		<span id="toastText">Action effectuée</span>
+	</div>
+
 	<script>
-const API_BASE = "http://localhost:8084/v1/api";
-const STAT_KEYS = ["REGIME_LEG","STAT","VILLE","PROVINCE","PAYS"];
-let currentMode = "regime", regimes = [], statuts = [], villes = [], lastCompanies = [];
+    // =========================================================================
+    // INITIALISATION DES ICÔNES & ÉTAT GLOBAL
+    // =========================================================================
+    lucide.createIcons();
 
-const $ = id => document.getElementById(id);
-const ARRAY_KEYS = ["societes","sociétés","companies","corporations","resultats","résultats","results","content","items","data","records","elements","liste"];
-function findSocietyArray(value, depth=0) {
- if (Array.isArray(value)) {
-  // Priorité aux tableaux contenant des objets avec des champs habituels de société.
-  const score = value.reduce((n,x)=>n+(x && typeof x==="object" && !Array.isArray(x) &&
-   ["denomination","num_societe","num_entreprise","statut_societe","regime_legislatif","_key"].some(k=>k in x) ? 1 : 0),0);
-  return score ? value : null;
- }
- if (!value || typeof value!=="object" || depth>6) return null;
- for (const key of ARRAY_KEYS) {
-  if (Object.prototype.hasOwnProperty.call(value,key)) {
-   const found=findSocietyArray(value[key],depth+1);
-   if(found) return found;
-  }
- }
- for (const child of Object.values(value)) {
-  const found=findSocietyArray(child,depth+1);
-  if(found) return found;
- }
- return null;
-}
-function extractCompanies(data) {
- const found=findSocietyArray(data);
- if(found) return found;
- if(data && typeof data==="object" && !Array.isArray(data) &&
-   ["denomination","num_societe","num_entreprise","statut_societe","regime_legislatif"].some(k=>k in data)) return [data];
- return [];
-}
-const text = v => v == null || v === "" ? "—" : String(v);
-const pick = (obj, keys) => { for (const k of keys) if (obj && obj[k] != null) return obj[k]; return null; };
-const nested = (obj, key, props) => {
- const v = obj?.[key];
- if (v && typeof v === "object") return pick(v, props);
- return v;
-};
-async function api(path, options={}) {
- const response = await fetch(API_BASE + path, {headers:{"Accept":"application/json","Content-Type":"application/json",...(options.headers||{})},...options});
- if (!response.ok) {
-  const detail = await response.text().catch(()=> "");
-  throw new Error(`Erreur HTTP ${response.status}${detail ? " — "+detail.slice(0,180) : ""}`);
- }
- if (response.status === 204) return null;
- return response.json();
-}
-function showMessage(message, type="info") { const el=$("message"); el.textContent=message; el.className="notx	ice "+type; }
-function clearMessage(){ $("message").className="notice"; $("message").textContent=""; }
-function optionLabel(item, keys) { return pick(item,keys) ?? item?.name ?? item?.label ?? item?.value ?? ""; }
-function fillSelect(id, items, keys, placeholder) {
- const select=$(id); if(!select) return;
- select.innerHTML=`<option value="">${placeholder}</option>`;
- items.forEach(item=>{
-  const value=optionLabel(item,keys); if(value===null || value==="") return;
-  const opt=document.createElement("option"); opt.value=String(value); opt.textContent=String(value); select.appendChild(opt);
- });
-}
-function renderFields(mode) {
- const f=$("fields");
- const select=(id,label,placeholder)=>`<div class="field"><label for="${id}">${label}</label><select id="${id}"><option value="">${placeholder}</option></select></div>`;
- const input=(id,label,placeholder,type="text")=>`<div class="field"><label for="${id}">${label}</label><input id="${id}" type="${type}" placeholder="${placeholder}"></div>`;
- let html="";
- if(mode==="regime") html=select("regime","Régime législatif","Sélectionner");
- if(mode==="statut") html=select("statut","Statut de société","Sélectionner");
- if(mode==="localisation") html=select("ville","Ville","Sélectionner")+input("province","Province","Ex. : Brunswick")+input("pays","Pays","Ex. : Canada");
- if(mode==="criteres") html=input("denomination","Dénomination","Nom de la société")+input("num_societe","Numéro de société","Numéro")+input("num_entreprise","Numéro d'entreprise","Numéro")+select("regime","Régime législatif","Tous les régimes")+select("statut","Statut de société","Tous les statuts")+select("ville","Ville","Toutes les villes")+input("province","Province","Province")+input("pays","Pays","Pays")+input("code_postal","Code postal","Code postal");
- f.innerHTML=html;
- if($("regime")) fillSelect("regime",regimes,["regime","nom","name"],"Sélectionner");
- if($("statut")) fillSelect("statut",statuts,["statut","nom","name"],"Sélectionner");
- if($("ville")) fillSelect("ville",villes,["ville","nom","name"],"Sélectionner");
-}
-function setMode(mode) {
- currentMode=mode;
- document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.mode===mode));
- renderFields(mode); clearMessage();
-}
-document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.mode)));
+    let lastRequestConfig = null;
+    let lastRawResponseText = "";
+    const requestHistory = [];
 
-function extractReferenceArray(data, keys) {
- if(Array.isArray(data)) return data;
- if(!data || typeof data!=="object") return [];
- for(const key of keys) if(data[key]!=null) {
-  if(Array.isArray(data[key])) return data[key];
-  if(typeof data[key]==="object") {
-   const nestedArray=extractReferenceArray(data[key],keys);
-   if(nestedArray.length) return nestedArray;
-  }
- }
- for(const value of Object.values(data)) if(Array.isArray(value)) return value;
- return [];
-}
-async function loadReferences() {
- const tasks = [
-  api("/regimes-leg").then(d=>regimes=extractReferenceArray(d, ["regimes","regimes_leg","content","data","results","items"])),
-  api("/statuts-soc").then(d=>statuts=extractReferenceArray(d, ["statuts","statuts_soc","content","data","results","items"])),
-  api("/villes-sieges").then(d=>villes=extractReferenceArray(d, ["villes","villes_sieges","content","data","results","items"]))
- ];
- const settled=await Promise.allSettled(tasks);
- const failed=settled.filter(x=>x.status==="rejected");
- $("apiState").textContent=failed.length ? "API : certaines ressources indisponibles" : "API : ressources connectées";
- $("apiState").style.color=failed.length ? "#ffd6a6" : "#c8f7df";
- renderFields(currentMode);
- if(failed.length) showMessage("Certaines listes de référence n'ont pas pu être chargées. Vérifiez que le serveur API est démarré et autorise les requêtes CORS.","error");
-}
-function read(id){return $(id)?.value?.trim() || "";}
-function buildPayload() {
- const statistiques=STAT_KEYS;
- if(currentMode==="regime") return {regime_legislatif:read("regime"),statistiques};
- if(currentMode==="statut") return {statut:read("statut"),statistiques};
- if(currentMode==="localisation") return {ville:read("ville"),province:read("province"),pays:read("pays"),statistiques};
- const payload={statistiques};
- ["denomination","num_societe","num_entreprise","code_postal"].forEach(k=>{if(read(k))payload[k]=read(k)});
- if(read("regime")) payload.regime_legislatif={regime:read("regime")};
- if(read("statut")) payload.statut_societe={statut:read("statut")};
- const ville={}; ["ville","province","pays"].forEach(k=>{if(read(k))ville[k]=read(k)});
- if(Object.keys(ville).length) payload.ville=ville;
- return payload;
-}
-function endpointForMode(){return ({regime:"/societes/search/regime-leg",statut:"/societes/search/statut",localisation:"/societes/search/localisation",criteres:"/societes/search/criteres"})[currentMode]}
-$("searchForm").addEventListener("submit",async e=>{
- e.preventDefault(); clearMessage();
- const btn=$("searchBtn"); btn.disabled=true; btn.textContent="Recherche…";
- try {
-  const payload=buildPayload();
-  const data=await api(endpointForMode(),{method:"POST",body:JSON.stringify(payload)});
-  console.log("Réponse brute de l'API :", data);
-  const companies=extractCompanies(data);
-  console.log("Sociétés détectées pour l'affichage :", companies);
-  lastCompanies=companies.slice(0,25);
-  renderCompanies(lastCompanies); renderStats(data,lastCompanies);
-  if (!companies.length) {
-   showMessage("La requête a réussi, mais aucune liste de sociétés n'a été reconnue dans la réponse JSON. Consultez la console : « Réponse brute de l'API » pour vérifier la structure retournée.", "info");
-  } else {
-   showMessage(`${companies.length} société(s) retournée(s), ${lastCompanies.length} affichée(s).`,"info");
-  }
- } catch(err) {
-  showMessage("La recherche a échoué : "+err.message+". Vérifiez l'URL, le serveur et la configuration CORS.","error");
- } finally {btn.disabled=false;btn.textContent="Rechercher"}
-});
-$("resetBtn").addEventListener("click",()=>{ $("searchForm").reset(); setMode(currentMode); lastCompanies=[]; renderCompanies([]); renderStats([],[]); clearMessage(); });
+    // =========================================================================
+    // BASE DE DONNÉES SIMULÉE (POUR LE MODE DÉMO / HORS-LIGNE)
+    // =========================================================================
+    function getInitialDemoDB() {
+      return {
+        societes: [
+          {
+            _key: "0d10ff73-4bf6-4984-bf46-23e7a1930004",
+            num_societe: "305251",
+            num_entreprise: "",
+            denomination: "ALPINE RESORTS (1969) LIMITED",
+            date_anniversaire: "1969-11-05",
+            annee_dernier_depot: null,
+            date_dernier_assemblee: null,
+            rue: "800 DORCHESTER BLVD WEST",
+            complement_rue: "",
+            code_postal: null,
+            regime_legislatif: {
+              _key: "22c8c4ed-04d3-4a2d-9d6d-dcf1f0242e23",
+              regime: "Loi sur les corporations canadiennes partie I - corporations privées"
+            },
+            statut_societe: {
+              _key: "2874cfc4-6fe4-4afd-9392-268837db4823",
+              statut: "Dissoute",
+              details: ""
+            },
+            ville: {
+              _key: "a4b0694f-fcea-41fc-aa56-b8985704f01d",
+              ville: "MONTREAL 101",
+              province: "QC",
+              pays: "CA"
+            }
+          },
+          {
+            _key: "2cbf44b3-60cd-4cf0-852f-15a2975a5d63",
+            num_societe: "4353803",
+            num_entreprise: "805565470",
+            denomination: "HEADED REINFORCEMENT CANADA INC.",
+            date_anniversaire: "2006-05-12",
+            annee_dernier_depot: 2024,
+            date_dernier_assemblee: "2024-06-15",
+            rue: "100 QUEEN STREET",
+            complement_rue: "Suite 400",
+            code_postal: "K1P 1J9",
+            regime_legislatif: {
+              _key: "126d2199-dcb1-4e82-930e-410ec39c0c27",
+              regime: "Loi canadienne sur les sociétés par actions"
+            },
+            statut_societe: {
+              _key: "f0b26de1-ffba-453b-bf48-b76910891139",
+              statut: "Actif",
+              details: "Actif - Dissolution en attente (non-conformité)"
+            },
+            ville: {
+              _key: "ba46e87b-e804-4ef3-8635-a276fa914772",
+              ville: "OTTAWA",
+              province: "ON",
+              pays: "CA"
+            }
+          },
+          {
+            _key: "86a8e4c4-dda6-4c6c-93e8-82fae8e5d296",
+            num_societe: "0000000",
+            num_entreprise: "11111111",
+            denomination: "Test",
+            date_anniversaire: "2026-01-01",
+            annee_dernier_depot: 2025,
+            date_dernier_assemblee: "2026-01-02",
+            rue: "rue 1",
+            complement_rue: "com rue 1",
+            code_postal: "T2Y",
+            regime_legislatif: {
+              _key: "126d2199-dcb1-4e82-930e-410ec39c0c27",
+              regime: "Loi canadienne sur les sociétés par actions"
+            },
+            statut_societe: {
+              _key: "2874cfc4-6fe4-4afd-9392-268837db4823",
+              statut: "Dissoute",
+              details: "Dissoute pour non-conformité"
+            },
+            ville: {
+              _key: "c2aed296-995d-409d-b468-1106482415f9",
+              ville: "MONCTON",
+              province: "NB",
+              pays: "CA"
+            }
+          }
+        ],
+        regimes: [
+          { _key: "126d2199-dcb1-4e82-930e-410ec39c0c27", regime: "Loi canadienne sur les sociétés par actions" },
+          { _key: "22c8c4ed-04d3-4a2d-9d6d-dcf1f0242e23", regime: "Loi sur les corporations canadiennes partie I - corporations privées" },
+          { _key: "f42cb875-04c1-4df3-b430-97c7a272a1ef", regime: "Loi sur les corporations canadiennes - partie II" }
+        ],
+        villes: [
+          { _key: "ba46e87b-e804-4ef3-8635-a276fa914772", ville: "OTTAWA", province: "ON", pays: "CA" },
+          { _key: "a4b0694f-fcea-41fc-aa56-b8985704f01d", ville: "MONTREAL 101", province: "QC", pays: "CA" },
+          { _key: "c2aed296-995d-409d-b468-1106482415f9", ville: "MONCTON", province: "NB", pays: "CA" },
+          { _key: "77a1b2c3-0000-4444-8888-999900001111", ville: "CALGARY", province: "AB", pays: "CA" }
+        ],
+        statuts: [
+          { _key: "f0b26de1-ffba-453b-bf48-b76910891139", statut: "Actif", details: "Actif - Dissolution en attente (non-conformité)" },
+          { _key: "2874cfc4-6fe4-4afd-9392-268837db4823", statut: "Dissoute", details: "Dissoute pour non-conformité" },
+          { _key: "c2856595-5016-4912-8b50-108b0f2f6950", statut: "Nouveau statut", details: "Details du nouveau statut" }
+        ]
+      };
+    }
 
-function companyValue(c, key) {
- if(key==="statut") return nested(c,"statut_societe",["statut","nom"]) ?? c?.statut;
- if(key==="regime") return nested(c,"regime_legislatif",["regime","nom"]) ?? c?.regime_legislatif;
- if(key==="ville") return nested(c,"ville",["ville","nom"]) ?? c?.ville;
- return null;
-}
-function renderCompanies(companies) {
- const body=$("results"); body.innerHTML="";
- $("resultCount").textContent=`${companies.length} société(s) affichée(s)`;
- if(!companies.length){body.innerHTML='<tr><td colspan="6" class="empty">Aucune société à afficher.</td></tr>';return}
- companies.forEach(c=>{
-  const tr=document.createElement("tr");
-  const values=[pick(c,["denomination","nom","name"]),pick(c,["num_societe","numero_societe"]),pick(c,["num_entreprise","numero_entreprise"]),companyValue(c,"statut"),companyValue(c,"regime"),companyValue(c,"ville")];
-  values.forEach((v,i)=>{const td=document.createElement("td");td.textContent=text(v);if(i===3 && v){const span=document.createElement("span");span.className="pill";span.textContent=text(v);td.textContent="";td.appendChild(span)}tr.appendChild(td)});
-  body.appendChild(tr);
- });
-}
-function getStatsObject(data) {
- if(data && !Array.isArray(data) && typeof data==="object") {
-  return data.statistiques || data.statistics || data.stats || data;
- }
- return {};
-}
-function valueFromCompany(c,key) {
- const v=({REGIME_LEG:companyValue(c,"regime"),STAT:companyValue(c,"statut"),VILLE:companyValue(c,"ville"),PROVINCE:nested(c,"ville",["province"]) ?? c?.province,PAYS:nested(c,"ville",["pays"]) ?? c?.pays})[key];
- return v && typeof v==="object" ? pick(v,["regime","statut","ville","province","pays","nom","name"]) : v;
-}
-function distribution(data, companies, key) {
- const stats=getStatsObject(data);
- const aliases=({REGIME_LEG:["REGIME_LEG","regime_leg","regimes_leg","regimeLeg"],STAT:["STAT","stat","statuts"],VILLE:["VILLE","ville","villes"],PROVINCE:["PROVINCE","province","provinces"],PAYS:["PAYS","pays"]})[key];
- let raw=pick(stats,aliases);
- if(raw==null && data && !Array.isArray(data)) raw=pick(data,aliases);
- const counts={};
- if(Array.isArray(raw)) raw.forEach(x=>{
-  if(typeof x==="string") counts[x]=(counts[x]||0)+1;
-  else if(x && typeof x==="object"){const label=pick(x,["label","nom","name","value","regime","statut","ville","province","pays"]);const n=Number(pick(x,["count","total","nombre","value_count"]) ?? 1);if(label!=null)counts[label]=(counts[label]||0)+n}
- });
- else if(raw && typeof raw==="object") Object.entries(raw).forEach(([k,v])=>{const n=Number(typeof v==="object"?pick(v,["count","total","nombre"]):v);counts[k]=Number.isFinite(n)?n:0});
- if(!Object.keys(counts).length) companies.forEach(c=>{const v=valueFromCompany(c,key);if(v!=null && v!=="")counts[String(v)]=(counts[String(v)]||0)+1});
- return counts;
-}
-let chartData={};
-function renderStats(data,companies) {
- const keys=["REGIME_LEG","STAT","VILLE","PROVINCE","PAYS"];
- chartData=Object.fromEntries(keys.map(k=>[k,distribution(data,companies,k)]));
- $("total").textContent=companies.length;
- $("countReg").textContent=Object.keys(chartData.REGIME_LEG).length;
- $("countStat").textContent=Object.keys(chartData.STAT).length;
- $("countVille").textContent=Object.keys(chartData.VILLE).length;
- $("countPays").textContent=Object.keys(chartData.PAYS).length;
- drawChart();
-}
-function drawChart() {
- const canvas=$("chart"),ctx=canvas.getContext("2d"),rect=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
- canvas.width=Math.max(1,rect.width*dpr);canvas.height=Math.max(1,rect.height*dpr);ctx.scale(dpr,dpr);
- const w=rect.width,h=rect.height;ctx.clearRect(0,0,w,h);
- const groups=Object.entries(chartData).flatMap(([category,counts])=>Object.entries(counts).map(([label,value])=>({category,label,value:Number(value)||0})));
- if(!groups.length){ctx.fillStyle="#8995a7";ctx.font="14px system-ui";ctx.textAlign="center";ctx.fillText("Les statistiques apparaîtront après une recherche.",w/2,h/2);return}
- const left=42,right=14,top=18,bottom=76,plotH=h-top-bottom,plotW=w-left-right,max=Math.max(1,...groups.map(x=>x.value)),n=groups.length;
- const slot=plotW/n,bw=Math.max(5,Math.min(34,slot*.58));
- ctx.font="10px system-ui";ctx.textAlign="right";ctx.fillStyle="#8390a3";
- for(let i=0;i<=4;i++){const y=top+plotH-(plotH*i/4);ctx.strokeStyle="#e9edf4";ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();ctx.fillText(String(Math.round(max*i/4)),left-8,y+3)}
- const palette=["#2864dc","#14a27a","#e3a43b","#8b6bd6","#dc6a78"];
- groups.forEach((g,i)=>{
-  const x=left+i*slot+(slot-bw)/2,barH=g.value/max*(plotH-8),y=top+plotH-barH;
-  ctx.fillStyle=palette[["REGIME_LEG","STAT","VILLE","PROVINCE","PAYS"].indexOf(g.category)];
-  ctx.beginPath();ctx.roundRect(x,y,bw,Math.max(2,barH),[5,5,0,0]);ctx.fill();
-  ctx.fillStyle="#526176";ctx.textAlign="center";ctx.font="10px system-ui";ctx.fillText(String(g.value),x+bw/2,y-5);
-  ctx.save();ctx.translate(x+bw/2,top+plotH+9);ctx.rotate(-Math.PI/4);ctx.textAlign="right";ctx.fillStyle="#637187";ctx.font="10px system-ui";ctx.fillText(g.label.length>22?g.label.slice(0,20)+"…":g.label,0,0);ctx.restore();
- });
- const legendY=h-7;let lx=left;ctx.font="10px system-ui";ctx.textAlign="left";
- ["REGIME_LEG","STAT","VILLE","PROVINCE","PAYS"].forEach((k,i)=>{ctx.fillStyle=palette[i];ctx.fillRect(lx,legendY-8,8,8);ctx.fillStyle="#647187";ctx.fillText(k,lx+12,legendY);lx+=ctx.measureText(k).width+30});
-}
-window.addEventListener("resize",drawChart);
-setMode("regime");
-loadReferences();
-renderStats([],[]);
-</script>
+    let demoDB = getInitialDemoDB();
+
+    function resetDemoDatabase() {
+      demoDB = getInitialDemoDB();
+      showToast("Base de données simulée réinitialisée");
+    }
+
+    function generateUUID() {
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+        const r = Math.random() * 16 | 0;
+        return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+      });
+    }
+
+    // =========================================================================
+    // GÉNÉRATION DES CASES À COCHER STATISTIQUES
+    // =========================================================================
+    const STATS_OPTIONS = ["REGIME_LEG", "STAT", "VILLE", "PROVINCE", "PAYS"];
+    document.querySelectorAll('[data-stats-group]').forEach(container => {
+      const defaults = (container.dataset.defaultStats || "REGIME_LEG,STAT,VILLE,PROVINCE,PAYS").split(",");
+      STATS_OPTIONS.forEach(opt => {
+        const checked = defaults.includes(opt) ? "checked" : "";
+        const label = document.createElement("label");
+        label.className = "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-mono cursor-pointer select-none";
+        label.innerHTML = `<input type="checkbox" name="statistiques" value="${opt}" ${checked} class="rounded text-indigo-600 focus:ring-indigo-500"> <span>${opt}</span>`;
+        container.appendChild(label);
+      });
+    });
+
+    function getCheckedStats(form) {
+      return Array.from(form.querySelectorAll('input[name="statistiques"]:checked')).map(cb => cb.value);
+    }
+
+    // =========================================================================
+    // NAVIGATION & GESTION DES ONGLETS
+    // =========================================================================
+    // Menu mobile
+    document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.toggle("hidden");
+    });
+
+    // Visibilité Bearer Token
+    document.getElementById("toggleTokenVisibility").addEventListener("click", () => {
+      const input = document.getElementById("bearerTokenInput");
+      input.type = input.type === "password" ? "text" : "password";
+    });
+
+    // Bascule Mode Démo
+    const demoToggle = document.getElementById("demoModeToggle");
+    demoToggle.addEventListener("change", () => {
+      const isDemo = demoToggle.checked;
+      document.getElementById("demoBanner").classList.toggle("hidden", !isDemo);
+      const dot = document.getElementById("modeDot");
+      const label = document.getElementById("modeLabel");
+      if (isDemo) {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-indigo-400";
+        label.textContent = "Mode Démo";
+      } else {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse";
+        label.textContent = "API Réelle";
+      }
+    });
+
+    function enableDemoAndRetry() {
+      demoToggle.checked = true;
+      demoToggle.dispatchEvent(new Event("change"));
+      if (lastRequestConfig) {
+        executeApiCall(lastRequestConfig.method, lastRequestConfig.path, lastRequestConfig.body, lastRequestConfig.isFormData);
+      }
+    }
+
+    // Navigation entre ressources (Sociétés, Régimes, Villes, Statuts)
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach(b => {
+          b.className = "nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-all border border-transparent";
+        });
+        btn.className = "nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-indigo-50 text-indigo-700 border border-indigo-100 shadow-xs";
+
+        const res = btn.dataset.resource;
+        document.querySelectorAll(".resource-section").forEach(sec => sec.classList.add("hidden"));
+        document.getElementById(`section-${res}`).classList.remove("hidden");
+        if (window.innerWidth < 1024) document.getElementById("sidebar").classList.add("hidden");
+      });
+    });
+
+    // Sous-onglets Sociétés
+    document.querySelectorAll(".subtab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".subtab-btn").forEach(b => {
+          b.className = "subtab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900";
+        });
+        btn.className = "subtab-btn active px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-indigo-700 shadow-xs";
+        document.querySelectorAll(".subtab-panel").forEach(p => p.classList.add("hidden"));
+        document.getElementById(`subtab-${btn.dataset.subtab}`).classList.remove("hidden");
+      });
+    });
+
+    // Modes de recherche Sociétés
+    document.querySelectorAll(".smode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".smode-btn").forEach(b => {
+          b.className = "smode-btn text-left p-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-medium" + (b.dataset.smode === "criteres" ? " col-span-2" : "");
+        });
+        btn.className = "smode-btn active text-left p-2.5 rounded-xl border border-indigo-500 bg-indigo-50/70 text-indigo-900 text-xs font-medium" + (btn.dataset.smode === "criteres" ? " col-span-2" : "");
+        document.querySelectorAll(".smode-form").forEach(f => f.classList.add("hidden"));
+        document.getElementById(`form-search-${btn.dataset.smode}`).classList.remove("hidden");
+      });
+    });
+
+    // Bascule POST / PUT sur formulaire Société
+    document.getElementById("upsertMethodSelect").addEventListener("change", (e) => {
+      const isPut = e.target.value === "PUT";
+      document.getElementById("upsertIdContainer").classList.toggle("hidden", !isPut);
+      const badge = document.getElementById("upsertBadge");
+      badge.textContent = isPut ? "PUT" : "POST";
+      badge.className = `method-${isPut ? "PUT" : "POST"} text-xs font-bold px-2.5 py-1 rounded-lg border`;
+      document.getElementById("upsertEndpoint").textContent = isPut ? "/societes/{id}" : "/societes";
+    });
+
+    // Onglets de visualisation des réponses
+    document.querySelectorAll(".rview-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".rview-btn").forEach(b => {
+          b.className = "rview-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-200/70";
+        });
+        btn.className = "rview-btn active px-3 py-1 rounded-lg text-xs font-semibold bg-indigo-600 text-white";
+        document.querySelectorAll(".rview-panel").forEach(p => p.classList.add("hidden"));
+        document.getElementById(`rview-${btn.dataset.rview}`).classList.remove("hidden");
+      });
+    });
+
+    // =========================================================================
+    // MOTEUR D'EXÉCUTION API (FETCH RÉEL + SIMULATEUR INTÉGRÉ)
+    // =========================================================================
+    async function executeApiCall(method, path, body = null, isFormData = false) {
+      lastRequestConfig = { method, path, body, isFormData };
+      const baseUrl = document.getElementById("baseUrlInput").value.replace(/\/+$/, "");
+      const token = document.getElementById("bearerTokenInput").value.trim();
+      const fullUrl = `${baseUrl}${path}`;
+      const isDemo = demoToggle.checked;
+
+      // Préparation des en-têtes
+      const headers = {};
+      if (token) {
+        headers["Authorization"] = `Bearer ${token}`;
+      }
+      if (body && !isFormData) {
+        headers["Content-Type"] = "application/json";
+      }
+
+      // Mise à jour UI avant appel
+      document.getElementById("networkErrorBox").classList.add("hidden");
+      document.getElementById("requestSummaryBar").textContent = `${method} ${fullUrl}`;
+      document.getElementById("sentHeadersOutput").textContent = JSON.stringify(headers, null, 2);
+
+      const startTime = performance.now();
+
+      try {
+        let status = 200;
+        let statusText = "OK";
+        let responseData = null;
+        let responseHeadersObj = { "content-type": "application/json" };
+
+        if (isDemo) {
+          // Simulation d'une latence réseau réaliste
+          await new Promise(r => setTimeout(r, 140));
+          const simResult = simulateBackend(method, path, body, token);
+          status = simResult.status;
+          statusText = simResult.statusText;
+          responseData = simResult.data;
+          responseHeadersObj["x-powered-by"] = "M1BACK_PROJ-Demo-Simulator";
+        } else {
+          // Appel fetch() réel
+          const fetchOptions = { method, headers };
+          if (body) {
+            fetchOptions.body = isFormData ? body : JSON.stringify(body);
+          }
+          const res = await fetch(fullUrl, fetchOptions);
+          status = res.status;
+          statusText = res.statusText || (res.ok ? "OK" : "Erreur");
+          res.headers.forEach((v, k) => { responseHeadersObj[k] = v; });
+
+          const text = await res.text();
+          try {
+            responseData = text ? JSON.parse(text) : { message: "Opération réussie (aucun contenu retourné)" };
+          } catch {
+            responseData = { rawText: text };
+          }
+        }
+
+        const duration = Math.round(performance.now() - startTime);
+        renderApiResponse(status, statusText, duration, responseData, responseHeadersObj);
+        addHistoryItem(method, path, status, duration);
+
+      } catch (err) {
+        const duration = Math.round(performance.now() - startTime);
+        document.getElementById("networkErrorBox").classList.remove("hidden");
+        document.getElementById("networkErrorDetail").textContent = `Erreur réseau (${err.message}) lors de l'appel à ${fullUrl}.`;
+        renderApiResponse(0, "ERREUR RÉSEAU", duration, {
+          erreur: "Connexion impossible au serveur API",
+          details: err.message,
+          conseil: "Démarrez le serveur sur localhost:8084 ou activez le Mode Données Simulées."
+        }, {});
+        addHistoryItem(method, path, "ERR", duration);
+      }
+    }
+
+    // =========================================================================
+    // SIMULATEUR BACKEND FIDÈLE À LA COLLECTION POSTMAN
+    // =========================================================================
+    function buildStatsSummary(list, statsRequested) {
+      if (!statsRequested || !statsRequested.length) return null;
+      const stats = {};
+      if (statsRequested.includes("REGIME_LEG")) {
+        stats.REGIME_LEG = list.reduce((acc, s) => {
+          const k = s.regime_legislatif?.regime || "Non défini";
+          acc[k] = (acc[k] || 0) + 1;
+          return acc;
+        }, {});
+      }
+      if (statsRequested.includes("STAT")) {
+        stats.STAT = list.reduce((acc, s) => {
+          const k = s.statut_societe?.statut || "Non défini";
+          acc[k] = (acc[k] || 0) + 1;
+          return acc;
+        }, {});
+      }
+      if (statsRequested.includes("VILLE")) {
+        stats.VILLE = list.reduce((acc, s) => {
+          const k = s.ville?.ville || "Non défini";
+          acc[k] = (acc[k] || 0) + 1;
+          return acc;
+        }, {});
+      }
+      if (statsRequested.includes("PROVINCE")) {
+        stats.PROVINCE = list.reduce((acc, s) => {
+          const k = s.ville?.province || "Non défini";
+          acc[k] = (acc[k] || 0) + 1;
+          return acc;
+        }, {});
+      }
+      if (statsRequested.includes("PAYS")) {
+        stats.PAYS = list.reduce((acc, s) => {
+          const k = s.ville?.pays || "Non défini";
+          acc[k] = (acc[k] || 0) + 1;
+          return acc;
+        }, {});
+      }
+      return stats;
+    }
+
+    function simulateBackend(method, path, body, token) {
+      const [cleanPath, queryString] = path.split("?");
+      const params = new URLSearchParams(queryString || "");
+
+      // Vérification Bearer pour méthodes protégées
+      if (["PUT", "PATCH", "DELETE"].includes(method) || (method === "POST" && !cleanPath.includes("/search"))) {
+        if (!token) {
+          return { status: 401, statusText: "Unauthorized", data: { error: "Jeton Bearer manquant dans l'en-tête Authorization" } };
+        }
+      }
+
+      // --- 1. SOCIÉTÉS ---
+      if (cleanPath === "/societes/importer" && method === "POST") {
+        return {
+          status: 200,
+          statusText: "OK",
+          data: { message: "Importation CSV simulée réussie", lignes_traitees: 125, societes_creees: 125 }
+        };
+      }
+      if (cleanPath === "/societes/purger" && method === "DELETE") {
+        const count = demoDB.societes.length;
+        demoDB.societes = [];
+        return { status: 200, statusText: "OK", data: { message: "Toutes les sociétés ont été purgées", supprimees: count } };
+      }
+      if (cleanPath === "/societes/search" && method === "GET") {
+        const nom = (params.get("nom") || "").toLowerCase();
+        const res = demoDB.societes.filter(s => s.denomination.toLowerCase().includes(nom));
+        return { status: 200, statusText: "OK", data: res };
+      }
+      if (cleanPath === "/societes/search/numero" && method === "POST") {
+        const res = demoDB.societes.filter(s =>
+          (body.num_societe && s.num_societe === body.num_societe) ||
+          (body.num_entreprise && s.num_entreprise === body.num_entreprise)
+        );
+        return { status: 200, statusText: "OK", data: res };
+      }
+      if (cleanPath === "/societes/search/regime-leg" && method === "POST") {
+        const q = (body.regime_legislatif || "").toLowerCase();
+        const res = demoDB.societes.filter(s => (s.regime_legislatif?.regime || "").toLowerCase().includes(q));
+        return { status: 200, statusText: "OK", data: { societes: res, statistiques: buildStatsSummary(res, body.statistiques) } };
+      }
+      if (cleanPath === "/societes/search/statut" && method === "POST") {
+        const q = (body.statut || "").toLowerCase();
+        const res = demoDB.societes.filter(s => (s.statut_societe?.statut || "").toLowerCase().includes(q));
+        return { status: 200, statusText: "OK", data: { societes: res, statistiques: buildStatsSummary(res, body.statistiques) } };
+      }
+      if (cleanPath === "/societes/search/localisation" && method === "POST") {
+        const res = demoDB.societes.filter(s => {
+          const vOk = !body.ville || (s.ville?.ville || "").toLowerCase().includes(body.ville.toLowerCase());
+          const pOk = !body.province || (s.ville?.province || "").toLowerCase() === body.province.toLowerCase();
+          const cOk = !body.pays || (s.ville?.pays || "").toLowerCase() === body.pays.toLowerCase();
+          return vOk && pOk && cOk;
+        });
+        return { status: 200, statusText: "OK", data: { societes: res, statistiques: buildStatsSummary(res, body.statistiques) } };
+      }
+      if (cleanPath === "/societes/search/criteres" && method === "POST") {
+        const res = demoDB.societes.filter(s => {
+          if (body._key && s._key === body._key) return true;
+          if (body.denomination && s.denomination.toLowerCase().includes(body.denomination.toLowerCase())) return true;
+          if (body.num_societe && s.num_societe === body.num_societe) return true;
+          return false;
+        });
+        return { status: 200, statusText: "OK", data: { societes: res, statistiques: buildStatsSummary(res, body.statistiques) } };
+      }
+      if (cleanPath === "/societes" && method === "POST") {
+        const created = { _key: generateUUID(), ...body };
+        demoDB.societes.unshift(created);
+        return { status: 201, statusText: "Created", data: created };
+      }
+      // Routes /societes/{id} et sous-ressources PATCH
+      const socMatch = cleanPath.match(/^\/societes\/([^/]+)(?:\/(regime-leg|statut|description|adresse))?$/);
+      if (socMatch) {
+        const [, id, sub] = socMatch;
+        const idx = demoDB.societes.findIndex(s => s._key === id);
+        if (idx === -1) return { status: 404, statusText: "Not Found", data: { error: `Société introuvable avec l'ID ${id}` } };
+
+        if (method === "GET" && !sub) return { status: 200, statusText: "OK", data: demoDB.societes[idx] };
+        if (method === "PUT" && !sub) {
+          demoDB.societes[idx] = { _key: id, ...body };
+          return { status: 200, statusText: "OK", data: demoDB.societes[idx] };
+        }
+        if (method === "DELETE" && !sub) {
+          const [deleted] = demoDB.societes.splice(idx, 1);
+          return { status: 200, statusText: "OK", data: { message: "Société supprimée", societe: deleted } };
+        }
+        if (method === "PATCH") {
+          const soc = demoDB.societes[idx];
+          if (sub === "regime-leg") soc.regime_legislatif = { ...soc.regime_legislatif, regime: body.regime_legislatif };
+          if (sub === "statut") soc.statut_societe = { ...soc.statut_societe, statut: body.statut, details: body.details };
+          if (sub === "description") Object.assign(soc, body);
+          if (sub === "adresse") {
+            soc.rue = body.rue;
+            soc.complement_rue = body.complement_rue;
+            soc.code_postal = body.code_postal;
+            soc.ville = { ...soc.ville, ville: body.ville, province: body.province, pays: body.pays };
+          }
+          return { status: 200, statusText: "OK", data: soc };
+        }
+      }
+
+      // --- 2. RÉGIMES LÉGISLATIFS ---
+      if (cleanPath === "/regimes-leg" && method === "GET") return { status: 200, statusText: "OK", data: demoDB.regimes };
+      if (cleanPath === "/regimes-leg" && method === "POST") {
+        const item = { _key: generateUUID(), regime: body.regime };
+        demoDB.regimes.push(item);
+        return { status: 201, statusText: "Created", data: item };
+      }
+      const regMatch = cleanPath.match(/^\/regimes-leg\/([^/]+)$/);
+      if (regMatch) {
+        const idx = demoDB.regimes.findIndex(r => r._key === regMatch[1]);
+        if (idx === -1) return { status: 404, statusText: "Not Found", data: { error: "Régime législatif introuvable" } };
+        if (method === "GET") return { status: 200, statusText: "OK", data: demoDB.regimes[idx] };
+        if (method === "PUT") { demoDB.regimes[idx].regime = body.regime; return { status: 200, statusText: "OK", data: demoDB.regimes[idx] }; }
+        if (method === "DELETE") { const [del] = demoDB.regimes.splice(idx, 1); return { status: 200, statusText: "OK", data: del }; }
+      }
+
+      // --- 3. VILLES SIÈGES ---
+      if (cleanPath === "/villes-sieges" && method === "GET") return { status: 200, statusText: "OK", data: demoDB.villes };
+      if (cleanPath === "/villes-sieges/search" && method === "GET") {
+        const pays = (params.get("pays") || "").toLowerCase();
+        const prov = (params.get("province") || "").toLowerCase();
+        const res = demoDB.villes.filter(v =>
+          (!pays || v.pays.toLowerCase() === pays) &&
+          (!prov || v.province.toLowerCase() === prov)
+        );
+        return { status: 200, statusText: "OK", data: res };
+      }
+      if (cleanPath === "/villes-sieges" && method === "POST") {
+        const item = { _key: generateUUID(), ...body };
+        demoDB.villes.push(item);
+        return { status: 201, statusText: "Created", data: item };
+      }
+      const villeMatch = cleanPath.match(/^\/villes-sieges\/([^/]+)$/);
+      if (villeMatch) {
+        const idx = demoDB.villes.findIndex(v => v._key === villeMatch[1]);
+        if (idx === -1) return { status: 404, statusText: "Not Found", data: { error: "Ville siège introuvable" } };
+        if (method === "GET") return { status: 200, statusText: "OK", data: demoDB.villes[idx] };
+        if (method === "PUT") { Object.assign(demoDB.villes[idx], body); return { status: 200, statusText: "OK", data: demoDB.villes[idx] }; }
+        if (method === "DELETE") { const [del] = demoDB.villes.splice(idx, 1); return { status: 200, statusText: "OK", data: del }; }
+      }
+
+      // --- 4. STATUTS DE SOCIÉTÉ ---
+      if (cleanPath === "/statuts-soc" && method === "GET") return { status: 200, statusText: "OK", data: demoDB.statuts };
+      if (cleanPath === "/statuts-soc" && method === "POST") {
+        const item = { _key: generateUUID(), ...body };
+        demoDB.statuts.push(item);
+        return { status: 201, statusText: "Created", data: item };
+      }
+      const statMatch = cleanPath.match(/^\/statuts-soc\/([^/]+)$/);
+      if (statMatch) {
+        const idx = demoDB.statuts.findIndex(s => s._key === statMatch[1]);
+        if (idx === -1) return { status: 404, statusText: "Not Found", data: { error: "Statut introuvable" } };
+        if (method === "GET") return { status: 200, statusText: "OK", data: demoDB.statuts[idx] };
+        if (method === "PUT") { Object.assign(demoDB.statuts[idx], body); return { status: 200, statusText: "OK", data: demoDB.statuts[idx] }; }
+        if (method === "DELETE") { const [del] = demoDB.statuts.splice(idx, 1); return { status: 200, statusText: "OK", data: del }; }
+      }
+
+      return { status: 404, statusText: "Not Found", data: { error: `Route non prise en charge : ${method} ${cleanPath}` } };
+    }
+
+    // =========================================================================
+    // RENDU DES RÉPONSES (TABLEAUX DYNAMIQUES, STATISTIQUES & JSON BRUT)
+    // =========================================================================
+    function renderApiResponse(status, statusText, duration, data, headersObj) {
+      const statusBadge = document.getElementById("responseStatusBadge");
+      const timeBadge = document.getElementById("responseTimeBadge");
+      statusBadge.classList.remove("hidden", "bg-emerald-100", "text-emerald-800", "bg-rose-100", "text-rose-800", "bg-amber-100", "text-amber-800");
+      timeBadge.classList.remove("hidden");
+
+      if (status >= 200 && status < 300) {
+        statusBadge.classList.add("bg-emerald-100", "text-emerald-800");
+      } else if (status >= 400 || status === 0) {
+        statusBadge.classList.add("bg-rose-100", "text-rose-800");
+      } else {
+        statusBadge.classList.add("bg-amber-100", "text-amber-800");
+      }
+
+      statusBadge.textContent = status === 0 ? statusText : `${status} ${statusText}`;
+      timeBadge.textContent = `${duration} ms`;
+
+      lastRawResponseText = JSON.stringify(data, null, 2);
+      document.getElementById("rawJsonOutput").textContent = lastRawResponseText;
+      document.getElementById("receivedHeadersOutput").textContent = JSON.stringify(headersObj, null, 2);
+    }
+
+    function flattenValue(val) {
+      if (val === null || val === undefined) return '<span class="text-slate-300 italic">null</span>';
+      if (typeof val === "object") {
+        if (val.regime) return escapeHtml(val.regime);
+        if (val.statut) return `<span class="font-semibold">${escapeHtml(val.statut)}</span>${val.details ? ` <span class="text-slate-400">(${escapeHtml(val.details)})</span>` : ""}`;
+        if (val.ville) return `${escapeHtml(val.ville)}, ${escapeHtml(val.province || "")} (${escapeHtml(val.pays || "")})`;
+        return `<code class="text-[10px] bg-slate-100 px-1 rounded">${escapeHtml(JSON.stringify(val))}</code>`;
+      }
+      return escapeHtml(String(val));
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function buildStructuredView(data) {
+      if (!data) return '<p class="text-xs text-slate-400">Réponse vide</p>';
+
+      // Cas spécial : réponse contenant { societes: [...], statistiques: {...} }
+      if (typeof data === "object" && !Array.isArray(data) && (Array.isArray(data.societes) || data.statistiques)) {
+        let html = '<div class="space-y-5">';
+        if (data.statistiques && Object.keys(data.statistiques).length > 0) {
+          html += '<div><h4 class="text-xs font-bold uppercase tracking-wider text-indigo-600 mb-2">Agrégations Statistiques</h4><div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">';
+          for (const [cat, counts] of Object.entries(data.statistiques)) {
+            html += `<div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+              <p class="text-[11px] font-bold text-slate-700 mb-1.5">${escapeHtml(cat)}</p>
+              <div class="space-y-1">`;
+            for (const [label, count] of Object.entries(counts || {})) {
+              html += `<div class="flex justify-between text-xs"><span class="text-slate-600 truncate pr-2">${escapeHtml(label)}</span><span class="font-mono font-bold text-indigo-600">${count}</span></div>`;
+            }
+            html += '</div></div>';
+          }
+          html += '</div></div>';
+        }
+        if (Array.isArray(data.societes)) {
+          html += `<div><h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Résultats (${data.societes.length})</h4>${renderArrayTable(data.societes)}</div>`;
+        }
+        html += '</div>';
+        return html;
+      }
+
+      // Cas tableau direct
+      if (Array.isArray(data)) {
+        return renderArrayTable(data);
+      }
+
+      // Cas objet unique
+      if (typeof data === "object") {
+        let rows = "";
+        for (const [k, v] of Object.entries(data)) {
+          rows += `<tr class="border-b border-slate-100 last:border-0">
+            <td class="py-2 pr-3 font-mono text-xs font-semibold text-slate-600 align-top whitespace-nowrap">${escapeHtml(k)}</td>
+            <td class="py-2 text-xs text-slate-800 break-words">${flattenValue(v)}</td>
+          </tr>`;
+        }
+        return `<div class="overflow-x-auto"><table class="w-full text-left border-collapse"><tbody>${rows}</tbody></table></div>`;
+      }
+
+      return `<p class="text-xs font-mono">${escapeHtml(String(data))}</p>`;
+    }
+
+    function renderArrayTable(arr) {
+      if (arr.length === 0) {
+        return `<div class="text-center py-8 bg-slate-50 rounded-xl border border-dashed border-slate-200 text-xs text-slate-500">Aucun enregistrement trouvé pour ces critères.</div>`;
+      }
+      const keys = Object.keys(arr[0]);
+      const thead = keys.map(k => `<th class="py-2 px-3 text-left text-[11px] font-bold uppercase tracking-wider text-slate-500 bg-slate-50 border-b border-slate-200 whitespace-nowrap">${escapeHtml(k)}</th>`).join("");
+      const tbody = arr.map(item => {
+        const cells = keys.map(k => {
+          const isKey = k === "_key" || k === "id";
+          const valHtml = flattenValue(item[k]);
+          if (isKey && typeof item[k] === "string") {
+            return `<td class="py-2 px-3 text-xs font-mono text-indigo-600 whitespace-nowrap">
+              <button type="button" onclick="copyText('${escapeHtml(item[k])}')" title="Cliquer pour copier l'UUID" class="hover:underline flex items-center gap-1">
+                ${escapeHtml(item[k].slice(0, 8))}… <i data-lucide="copy" class="w-3 h-3"></i>
+              </button>
+            </td>`;
+          }
+          return `<td class="py-2 px-3 text-xs text-slate-700 whitespace-nowrap max-w-[220px] truncate">${valHtml}</td>`;
+        }).join("");
+        return `<tr class="hover:bg-slate-50/80 border-b border-slate-100 last:border-0">${cells}</tr>`;
+      }).join("");
+
+      return `<div class="overflow-x-auto border border-slate-200 rounded-xl">
+        <table class="w-full text-left border-collapse">
+          <thead><tr>${thead}</tr></thead>
+          <tbody>${tbody}</tbody>
+        </table>
+      </div>`;
+    }
+
+    // =========================================================================
+    // HISTORIQUE & UTILITAIRES (COPIE, TOAST, MODALE CONFIRMATION)
+    // =========================================================================
+    function addHistoryItem(method, path, status, duration) {
+      requestHistory.unshift({ method, path, status, duration, time: new Date().toLocaleTimeString("fr-FR") });
+      if (requestHistory.length > 20) requestHistory.pop();
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const list = document.getElementById("historyList");
+      if (requestHistory.length === 0) {
+        list.innerHTML = `<div class="text-slate-400 italic py-4 text-center">Aucune requête exécutée</div>`;
+        return;
+      }
+      list.innerHTML = requestHistory.map((h, idx) => `
+        <button type="button" onclick="replayHistory(${idx})" class="w-full text-left p-2 rounded-xl border border-slate-100 hover:border-slate-300 hover:bg-slate-50 transition flex items-center justify-between gap-2">
+          <div class="min-w-0 flex items-center gap-1.5">
+            <span class="method-${h.method} text-[10px] font-bold px-1.5 py-0.5 rounded border shrink-0">${h.method}</span>
+            <span class="font-mono text-[11px] text-slate-700 truncate">${escapeHtml(h.path)}</span>
+          </div>
+          <span class="text-[10px] font-mono ${h.status >= 200 && h.status < 300 ? 'text-emerald-600' : 'text-rose-600'} shrink-0">${h.status}</span>
+        </button>
+      `).join("");
+    }
+
+    function replayHistory(idx) {
+      const item = requestHistory[idx];
+      if (item) executeApiCall(item.method, item.path);
+    }
+
+    document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+      requestHistory.length = 0;
+      renderHistory();
+    });
+
+    function copyText(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast("Copié dans le presse-papiers");
+    }
+
+    document.getElementById("copyJsonBtn").addEventListener("click", () => {
+      if (lastRawResponseText) copyText(lastRawResponseText);
+    });
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toastText").textContent = msg;
+      toast.classList.remove("hidden");
+      setTimeout(() => toast.classList.add("hidden"), 2500);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      const modal = document.getElementById("confirmModal");
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmMessage").textContent = message;
+      modal.classList.remove("hidden");
+
+      const cancelBtn = document.getElementById("confirmCancelBtn");
+      const acceptBtn = document.getElementById("confirmAcceptBtn");
+
+      const cleanup = () => {
+        modal.classList.add("hidden");
+        cancelBtn.onclick = null;
+        acceptBtn.onclick = null;
+      };
+      cancelBtn.onclick = cleanup;
+      acceptBtn.onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+    }
+
+    function clearCriteresForm() {
+      const form = document.getElementById("form-search-criteres");
+      form.querySelectorAll("input[type='text'], input[type='date'], input[type='number']").forEach(i => i.value = "");
+    }
+
+    // =========================================================================
+    // LIAISON DES FORMULAIRES AUX APPELS API
+    // =========================================================================
+    // 1.1 Recherches Sociétés
+    document.getElementById("form-search-nom").addEventListener("submit", e => {
+      e.preventDefault();
+      const nom = encodeURIComponent(e.target.nom.value.trim());
+      executeApiCall("GET", `/societes/search?nom=${nom}`);
+    });
+
+    document.getElementById("form-search-id").addEventListener("submit", e => {
+      e.preventDefault();
+      executeApiCall("GET", `/societes/${encodeURIComponent(e.target.id.value.trim())}`);
+    });
+
+    document.getElementById("form-search-numero").addEventListener("submit", e => {
+      e.preventDefault();
+      executeApiCall("POST", "/societes/search/numero", {
+        num_societe: e.target.num_societe.value.trim(),
+        num_entreprise: e.target.num_entreprise.value.trim()
+      });
+    });
+
+    document.getElementById("form-search-regime").addEventListener("submit", e => {
+      e.preventDefault();
+      executeApiCall("POST", "/societes/search/regime-leg", {
+        regime_legislatif: e.target.regime_legislatif.value.trim(),
+        statistiques: getCheckedStats(e.target)
+      });
+    });
+
+    document.getElementById("form-search-statut").addEventListener("submit", e => {
+      e.preventDefault();
+      executeApiCall("POST", "/societes/search/statut", {
+        statut: e.target.statut.value.trim(),
+        details: e.target.details.value.trim(),
+        statistiques: getCheckedStats(e.target)
+      });
+    });
+
+    document.getElementById("form-search-localisation").addEventListener("submit", e => {
+      e.preventDefault();
+      executeApiCall("POST", "/societes/search/localisation", {
+        ville: e.target.ville.value.trim(),
+        province: e.target.province.value.trim(),
+        pays: e.target.pays.value.trim(),
+        statistiques: getCheckedStats(e.target)
+      });
+    });
+
+    document.getElementById("form-search-criteres").addEventListener("submit", e => {
+      e.preventDefault();
+      const f = e.target;
+      const payload = {
+        _key: f._key.value.trim() || null,
+        annee_dernier_depot: f.annee_dernier_depot.value ? Number(f.annee_dernier_depot.value) : null,
+        code_postal: f.code_postal.value.trim() || null,
+        complement_rue: f.complement_rue.value.trim(),
+        date_anniversaire: f.date_anniversaire.value || null,
+        date_dernier_assemblee: f.date_dernier_assemblee.value || null,
+        denomination: f.denomination.value.trim(),
+        num_entreprise: f.num_entreprise.value.trim(),
+        num_societe: f.num_societe.value.trim(),
+        regime_legislatif: {
+          _key: f.reg_key.value.trim() || null,
+          regime: f.reg_regime.value.trim()
+        },
+        rue: f.rue.value.trim(),
+        statut_societe: {
+          _key: f.stat_key.value.trim() || null,
+          details: f.stat_details.value.trim(),
+          statut: f.stat_statut.value.trim()
+        },
+        ville: {
+          _key: f.ville_key.value.trim() || null,
+          pays: f.ville_pays.value.trim(),
+          province: f.ville_prov.value.trim(),
+          ville: f.ville_nom.value.trim()
+        },
+        statistiques: getCheckedStats(f)
+      };
+      executeApiCall("POST", "/societes/search/criteres", payload);
+    });
+
+    // 1.2 Création / Modification complète Société
+    document.getElementById("form-societe-upsert").addEventListener("submit", e => {
+      e.preventDefault();
+      const f = e.target;
+      const method = document.getElementById("upsertMethodSelect").value;
+      const path = method === "PUT" ? `/societes/${encodeURIComponent(f.target_id.value.trim())}` : "/societes";
+      const payload = {
+        num_societe: f.num_societe.value.trim(),
+        num_entreprise: f.num_entreprise.value.trim(),
+        denomination: f.denomination.value.trim(),
+        date_anniversaire: f.date_anniversaire.value || null,
+        annee_dernier_depot: f.annee_dernier_depot.value ? Number(f.annee_dernier_depot.value) : null,
+        date_dernier_assemblee: f.date_dernier_assemblee.value || null,
+        rue: f.rue.value.trim(),
+        complement_rue: f.complement_rue.value.trim(),
+        code_postal: f.code_postal.value.trim(),
+        statut_societe: {
+          statut: f.statut.value.trim(),
+          details: f.details.value.trim()
+        },
+        regime_legislatif: {
+          regime: f.regime.value.trim()
+        },
+        ville: {
+          ville: f.ville.value.trim(),
+          province: f.province.value.trim(),
+          pays: f.pays.value.trim()
+        }
+      };
+      executeApiCall(method, path, payload);
+    });
+
+    // 1.3 PATCH Partiels
+    document.getElementById("form-patch-regime").addEventListener("submit", e => {
+      e.preventDefault();
+      const id = encodeURIComponent(document.getElementById("patchCommonId").value.trim());
+      executeApiCall("PATCH", `/societes/${id}/regime-leg`, {
+        regime_legislatif: e.target.regime_legislatif.value.trim()
+      });
+    });
+
+    document.getElementById("form-patch-statut").addEventListener("submit", e => {
+      e.preventDefault();
+      const id = encodeURIComponent(document.getElementById("patchCommonId").value.trim());
+      executeApiCall("PATCH", `/societes/${id}/statut`, {
+        statut: e.target.statut.value.trim(),
+        details: e.target.details.value.trim()
+      });
+    });
+
+    document.getElementById("form-patch-description").addEventListener("submit", e => {
+      e.preventDefault();
+      const id = encodeURIComponent(document.getElementById("patchCommonId").value.trim());
+      const f = e.target;
+      executeApiCall("PATCH", `/societes/${id}/description`, {
+        num_entreprise: f.num_entreprise.value.trim(),
+        denomination: f.denomination.value.trim(),
+        date_anniversaire: f.date_anniversaire.value,
+        annee_dernier_depot: Number(f.annee_dernier_depot.value),
+        date_dernier_assemblee: f.date_dernier_assemblee.value
+      });
+    });
+
+    document.getElementById("form-patch-adresse").addEventListener("submit", e => {
+      e.preventDefault();
+      const id = encodeURIComponent(document.getElementById("patchCommonId").value.trim());
+      const f = e.target;
+      executeApiCall("PATCH", `/societes/${id}/adresse`, {
+        rue: f.rue.value.trim(),
+        complement_rue: f.complement_rue.value.trim(),
+        code_postal: f.code_postal.value.trim(),
+        ville: f.ville.value.trim(),
+        province: f.province.value.trim(),
+        pays: f.pays.value.trim()
+      });
+    });
+
+    // 1.4 Import CSV, Suppression & Purge
+    document.getElementById("form-import-csv").addEventListener("submit", e => {
+      e.preventDefault();
+      const fileInput = document.getElementById("csvFileInput");
+      const formData = new FormData();
+      if (fileInput.files.length > 0) {
+        formData.append("file", fileInput.files[0]);
+      } else if (demoToggle.checked) {
+        formData.append("file", new Blob(["num_societe,denomination\n999,Demo CSV"], { type: "text/csv" }), "corporations.csv");
+      } else {
+        showToast("Veuillez sélectionner un fichier CSV avant l'import.");
+        return;
+      }
+      executeApiCall("POST", "/societes/importer", formData, true);
+    });
+
+    document.getElementById("form-delete-societe").addEventListener("submit", e => {
+      e.preventDefault();
+      const id = e.target.id.value.trim();
+      openConfirmModal("Supprimer la société ?", `Voulez-vous vraiment supprimer la société ${id} ?`, () => {
+        executeApiCall("DELETE", `/societes/${encodeURIComponent(id)}`);
+      });
+    });
+
+    document.getElementById("btnPurgerSocietes").addEventListener("click", () => {
+      openConfirmModal("Purger toutes les sociétés ?", "Attention : cette opération va effacer toutes les sociétés de la base de données.", () => {
+        executeApiCall("DELETE", "/societes/purger");
+      });
+    });
+
+    // 2. Régimes Législatifs
+    document.getElementById("form-regime-get-id").addEventListener("submit", e => {
+      e.preventDefault();
+      executeApiCall("GET", `/regimes-leg/${encodeURIComponent(e.target.id.value.trim())}`);
+    });
+    document.getElementById("form-regime-create").addEventListener("submit", e => {
+      e.preventDefault();
+      executeApiCall("POST", "/regimes-leg", { regime: e.target.regime.value.trim() });
+    });
+    document.getElementById("form-regime-update").addEventListener("submit", e => {
+      e.preventDefault();
+      executeApiCall("PUT", `/regimes-leg/${encodeURIComponent(e.target.id.value.trim())}`, { regime: e.target.regime.value.trim() });
+    });
+    document.getElementById("form-regime-delete").addEventListener("submit", e => {
+      e.preventDefault();
+      const id = e.target.id.value.trim();
+      openConfirmModal("Supprimer le régime ?", `Confirmer la suppression du régime législatif ${id} ?`, () => {
+        executeApiCall("DELETE", `/regimes-leg/${encodeURIComponent(id)}`);
+      });
+    });
+
+    // 3. Villes Sièges
+    document.getElementById("form-ville-search").addEventListener("submit", e => {
+      e.preventDefault();
+      const params = new URLSearchParams();
+      if (e.target.pays.value.trim()) params.append("pays", e.target.pays.value.trim());
+      if (e.target.province.value.trim()) params.append("province", e.target.province.value.trim());
+      executeApiCall("GET", `/villes-sieges/search?${params.toString()}`);
+    });
+    document.getElementById("form-ville-get-id").addEventListener("submit", e => {
+      e.preventDefault();
+      executeApiCall("GET", `/villes-sieges/${encodeURIComponent(e.target.id.value.trim())}`);
+    });
+    document.getElementById("form-ville-create").addEventListener("submit", e => {
+      e.preventDefault();
+      executeApiCall("POST", "/villes-sieges", {
+        ville: e.target.ville.value.trim(),
+        province: e.target.province.value.trim(),
+        pays: e.target.pays.value.trim()
+      });
+    });
+    document.getElementById("form-ville-update").addEventListener("submit", e => {
+      e.preventDefault();
+      executeApiCall("PUT", `/villes-sieges/${encodeURIComponent(e.target.id.value.trim())}`, {
+        ville: e.target.ville.value.trim(),
+        province: e.target.province.value.trim(),
+        pays: e.target.pays.value.trim()
+      });
+    });
+    document.getElementById("form-ville-delete").addEventListener("submit", e => {
+      e.preventDefault();
+      const id = e.target.id.value.trim();
+      openConfirmModal("Supprimer la ville siège ?", `Confirmer la suppression de la ville ${id} ?`, () => {
+        executeApiCall("DELETE", `/villes-sieges/${encodeURIComponent(id)}`);
+      });
+    });
+
+    // 4. Statuts de Société
+    document.getElementById("form-statut-get-id").addEventListener("submit", e => {
+      e.preventDefault();
+      executeApiCall("GET", `/statuts-soc/${encodeURIComponent(e.target.id.value.trim())}`);
+    });
+    document.getElementById("form-statut-create").addEventListener("submit", e => {
+      e.preventDefault();
+      executeApiCall("POST", "/statuts-soc", {
+        statut: e.target.statut.value.trim(),
+        details: e.target.details.value.trim()
+      });
+    });
+    document.getElementById("form-statut-update").addEventListener("submit", e => {
+      e.preventDefault();
+      executeApiCall("PUT", `/statuts-soc/${encodeURIComponent(e.target.id.value.trim())}`, {
+        statut: e.target.statut.value.trim(),
+        details: e.target.details.value.trim()
+      });
+    });
+    document.getElementById("form-statut-delete").addEventListener("submit", e => {
+      e.preventDefault();
+      const id = e.target.id.value.trim();
+      openConfirmModal("Supprimer le statut ?", `Confirmer la suppression du statut ${id} ?`, () => {
+        executeApiCall("DELETE", `/statuts-soc/${encodeURIComponent(id)}`);
+      });
+    });
+  </script>
 </body>
 </html>

@@ -143,6 +143,7 @@ public class SocServ {
 			entSauv.setDateDerniereAssemblee(ent.getDateDerniereAssemblee());
 			break;
 		case FULL:
+			entSauv.setNumEntreprise(ent.getNumEntreprise());
 			entSauv.setDenomination(ent.getDenomination());
 			entSauv.setDateAnniversaire(ent.getDateAnniversaire());
 			entSauv.setAnneeDernierDepot(ent.getAnneeDernierDepot());
