@@ -3,10 +3,11 @@ package org.etud.m1back.fedcorpcan.api;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.etud.m1back.fedcorpcan.util.ResultatsStat;
-
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+/**
+ * Resultats et statistiques de la recherche des societes
+ */
 public class ResultatSociete {
 
 	@JsonProperty("resultats")

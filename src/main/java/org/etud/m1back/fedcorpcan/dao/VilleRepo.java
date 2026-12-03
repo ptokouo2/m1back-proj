@@ -6,6 +6,9 @@ import java.util.Optional;
 import org.etud.m1back.fedcorpcan.entities.EntVille;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+/**
+ * Classe de linkage des villes avec leur table
+ */
 public interface VilleRepo extends JpaRepository<EntVille, String>{
 
 	public List<EntVille> findAll();

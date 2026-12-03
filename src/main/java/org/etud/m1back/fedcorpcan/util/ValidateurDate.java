@@ -14,22 +14,25 @@ import java.lang.annotation.Target;
 import jakarta.validation.Constraint;
 import jakarta.validation.Payload;
 
+/**
+ * Interface de validation des dates
+ */
 @Target({ METHOD, FIELD, ANNOTATION_TYPE, CONSTRUCTOR, PARAMETER, TYPE_USE })
 @Retention(RetentionPolicy.RUNTIME)
-@Constraint(validatedBy = ValidatorDateImpl.class)
-public @interface ValidatorDate {
+@Constraint(validatedBy = ValidateurDateImpl.class)
+public @interface ValidateurDate {
     
 	String format() default "yyyy-MM-dd";
 	
-	boolean canBeNull() default false;
+	boolean peutEtreNulle() default false;
 	
-	boolean beforeToday() default false;
+	boolean datePassee() default false;
 	
-	boolean afterToday() default false;
+	boolean dateFuture() default false;
 
 	String message();
 
-    Class<?>[] groups() default {};
+    Class<?>[] groupes() default {};
     
     Class<? extends Payload>[] payload() default {};
 }

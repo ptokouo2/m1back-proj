@@ -6,6 +6,9 @@ import java.util.Optional;
 import org.etud.m1back.fedcorpcan.entities.EntSoc;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+/**
+ * Classe de linkage des societes avec leur table
+ */
 public interface SocRepo extends JpaRepository<EntSoc, String>{
 
 	public Optional<EntSoc> findById(String id);	

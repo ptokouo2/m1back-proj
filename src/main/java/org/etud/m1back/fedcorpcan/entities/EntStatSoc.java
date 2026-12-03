@@ -10,6 +10,9 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
 
+/**
+ * Entite statut de societe
+ */
 @Entity
 @Table(name = "tbl_stat_soc")
 public class EntStatSoc {

@@ -4,6 +4,9 @@ import com.opencsv.bean.CsvBindByName;
 
 import jakarta.persistence.Column;
 
+/**
+ * Une ligne du fichier CSV des societes
+ */
 public class SocCsv {
 	
 	@CsvBindByName(column = "numero_societe")

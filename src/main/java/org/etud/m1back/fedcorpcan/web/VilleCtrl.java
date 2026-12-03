@@ -24,6 +24,9 @@ import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 
+/**
+ * Services web des villes
+ */
 @RestController
 @RequestMapping("/villes-sieges")
 @Transactional

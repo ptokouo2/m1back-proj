@@ -18,6 +18,11 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+/**
+ * Classe de verification du token de securite
+ * 
+ * @see {@link FebCorpSecurityConfig}
+ */
 public class FebCorpTokenFilter extends OncePerRequestFilter {
 
 	private final String tokenDeBase;
@@ -29,12 +34,18 @@ public class FebCorpTokenFilter extends OncePerRequestFilter {
 		this.urlsExclus = urlsExclus;
 	}
 	
+	/**
+	 * Ne pas verifier les urls exclus
+	 */
 	@Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         return (HttpMethod.GET.matches(request.getMethod())) 
         		|| this.urlsExclus.stream().anyMatch(pattern -> this.urlMatcher.match(pattern, request.getServletPath()));
     }
 	
+	/**
+	 * Filtrer la requete http
+	 */
 	@Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)	
     		throws ServletException, IOException {
@@ -45,7 +56,6 @@ public class FebCorpTokenFilter extends OncePerRequestFilter {
         	
         	String token = authHeader.substring(7);
 
-            // Constant-time comparison to prevent timing attacks
             if (MessageDigest.isEqual(token.getBytes(StandardCharsets.UTF_8), tokenDeBase.getBytes(StandardCharsets.UTF_8))) {
             	
             	UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(

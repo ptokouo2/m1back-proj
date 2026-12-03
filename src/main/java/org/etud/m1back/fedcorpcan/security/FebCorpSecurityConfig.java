@@ -13,6 +13,11 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+/**
+ * Classe de configuration de la securite basee sur Spring security
+ * 
+ * @see {@link FebCorpTokenFilter}
+ */
 @Configuration
 @EnableWebSecurity
 public class FebCorpSecurityConfig {
@@ -23,7 +28,17 @@ public class FebCorpSecurityConfig {
     @Value(Consts.SEC.SECURITE_API_EXCLUS_PROP)
     private List<String> urlsExclus;
 
-
+    /**
+     * Filtrage des requetes http:
+     * - les authentifications par compte/mot de passe sont desactivees
+     * - toutes les requetes GET sont authorisees
+     * - les requetes qui matchent les URLs a exclure (securite.api.urls-exclus) sont autorisees
+     * - toute autre requete necessite une verifiaction du token
+     * 
+     * @param http une requete http
+     * @return une chaine de securite
+     * @throws Exception excepion potentielle
+     */
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
     	

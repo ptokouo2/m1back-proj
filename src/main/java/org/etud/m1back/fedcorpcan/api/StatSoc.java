@@ -5,6 +5,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+/**
+ * Api de creation et de modification d'un statut de societe
+ */
 public class StatSoc {
 
 	@Size(max = 36, message = "_key max: 36")

@@ -12,6 +12,7 @@ import org.etud.m1back.fedcorpcan.api.PatchParamDescription;
 import org.etud.m1back.fedcorpcan.api.PatchParamRegLeg;
 import org.etud.m1back.fedcorpcan.api.PatchParamStatSoc;
 import org.etud.m1back.fedcorpcan.api.ResultatSociete;
+import org.etud.m1back.fedcorpcan.api.ResultatsStat;
 import org.etud.m1back.fedcorpcan.api.SearchParamLocalisation;
 import org.etud.m1back.fedcorpcan.api.SearchParamNumero;
 import org.etud.m1back.fedcorpcan.api.SearchParamRegLeg;
@@ -23,7 +24,6 @@ import org.etud.m1back.fedcorpcan.service.SocServ;
 import org.etud.m1back.fedcorpcan.util.ApiConvert;
 import org.etud.m1back.fedcorpcan.util.EnmTypePatchSociete;
 import org.etud.m1back.fedcorpcan.util.EnumStatistiques;
-import org.etud.m1back.fedcorpcan.util.ResultatsStat;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -44,7 +44,9 @@ import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-
+/**
+ * Services web des societes
+ */
 @RestController
 @RequestMapping("/societes")
 @Transactional

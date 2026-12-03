@@ -8,6 +8,9 @@ import org.etud.m1back.fedcorpcan.entities.EntStatSoc;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
+/**
+ * DAO de manipulation des statuts
+ */
 @Repository
 public class StatSocDao {
 

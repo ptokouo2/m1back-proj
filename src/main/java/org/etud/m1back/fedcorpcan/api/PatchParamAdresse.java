@@ -5,6 +5,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+/**
+ * Parametres d'appel du web service de modification de l'adresse d'une societe
+ */
 public class PatchParamAdresse {
 
 	@Size(max = 255, message = "rue max: 255")

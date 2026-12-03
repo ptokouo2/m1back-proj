@@ -1,11 +1,20 @@
-package org.etud.m1back.fedcorpcan.util;
+package org.etud.m1back.fedcorpcan.api;
 
 import java.util.Map;
 
+/**
+ * API des donnees statistiques apres la recherche des societes
+ */
 public class ResultatsStat {
 
+	/**
+	 * Type de statistique
+	 */
 	private String statistique;
 	
+	/**
+	 * Donnees statistiques
+	 */
 	private Map<String, Long> donnees;
 
 	public ResultatsStat(String statistique, Map<String, Long> donnees) {

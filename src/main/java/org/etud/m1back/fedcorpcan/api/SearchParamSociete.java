@@ -4,13 +4,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.etud.m1back.fedcorpcan.util.Consts;
-import org.etud.m1back.fedcorpcan.util.ValidatorDate;
+import org.etud.m1back.fedcorpcan.util.ValidateurDate;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Size;
 
+/**
+ * Parametres d'appel du web service de recherche des societes par des criteres de societe
+ */
 public class SearchParamSociete {
 	
 	@Size(max = 20, message = "numero societe max: 20")
@@ -25,7 +28,7 @@ public class SearchParamSociete {
 	@JsonProperty("denomination")
 	private String denomination;
 	
-	@ValidatorDate(format = Consts.DATE_FORMAT, beforeToday = true, canBeNull = true, message = "date anniversaire non valid: doit etre aaaa-mm-jj")
+	@ValidateurDate(format = Consts.DATE_FORMAT, datePassee = true, peutEtreNulle = true, message = "date anniversaire non valid: doit etre aaaa-mm-jj")
 	@JsonProperty("date_anniversaire")
 	private String dateAnniversaire;
 	
@@ -33,7 +36,7 @@ public class SearchParamSociete {
 	@JsonProperty("annee_dernier_depot")
 	private Integer anneeDernierDepot;
 	
-	@ValidatorDate(format = Consts.DATE_FORMAT, beforeToday = true, canBeNull = true, message = "date derniere assemblee non valid: doit etre aaaa-mm-jj")
+	@ValidateurDate(format = Consts.DATE_FORMAT, datePassee = true, peutEtreNulle = true, message = "date derniere assemblee non valid: doit etre aaaa-mm-jj")
 	@JsonProperty("date_dernier_assemblee")
 	private String dateDerniereAssemblee;
 

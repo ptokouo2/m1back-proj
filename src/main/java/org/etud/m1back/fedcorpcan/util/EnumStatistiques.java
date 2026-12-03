@@ -1,5 +1,8 @@
 package org.etud.m1back.fedcorpcan.util;
 
+/**
+ * Types de statistiques des societes
+ */
 public enum EnumStatistiques { 
 	
 	REGIME_LEG("Statistiques par Regime legislatif"), 

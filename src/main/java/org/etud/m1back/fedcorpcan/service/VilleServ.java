@@ -9,6 +9,9 @@ import org.etud.m1back.fedcorpcan.util.Consts;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+/**
+ * Services des villes
+ */
 @Service
 public class VilleServ {
 

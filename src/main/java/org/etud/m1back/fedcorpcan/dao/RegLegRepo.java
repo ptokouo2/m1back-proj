@@ -6,6 +6,9 @@ import java.util.Optional;
 import org.etud.m1back.fedcorpcan.entities.EntRegLeg;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+/**
+ * Classe de linkage des regimes legislatifs avec leur table
+ */
 public interface RegLegRepo extends JpaRepository<EntRegLeg, String>{
 
 	public List<EntRegLeg> findAll();

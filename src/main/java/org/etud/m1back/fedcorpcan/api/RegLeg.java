@@ -5,6 +5,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+/**
+ * Api de creation et de modification d'un regime legislatif
+ */
 public class RegLeg {
 	
 	@Size(max = 36, message = "_key max: 36")

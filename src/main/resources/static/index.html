@@ -5,66 +5,444 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Gestion des sociétés — Recherche</title>
 <style>
-:root{--navy:#14243a;--blue:#2864dc;--bg:#f4f7fb;--text:#172338;--muted:#718096;--line:#e5eaf2;--white:#fff;--green:#16845b;--shadow:0 8px 28px rgba(22,42,75,.07)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
-header{background:linear-gradient(115deg,#14243a,#203e69);color:#fff;padding:26px max(24px,calc((100% - 1240px)/2));display:flex;justify-content:space-between;align-items:center;gap:20px}
-.brand{display:flex;align-items:center;gap:13px}.logo{width:42px;height:42px;border-radius:12px;background:#ffffff1c;display:grid;place-items:center;font-size:22px}.brand h1{font-size:19px;margin:0}.brand p{margin:2px 0 0;color:#c6d3e5;font-size:13px}
-.api-state{font-size:12px;color:#d7e5f7;background:#ffffff15;border:1px solid #ffffff30;border-radius:30px;padding:7px 12px}
-main{max-width:1240px;margin:28px auto;padding:0 22px 48px}.intro{margin-bottom:22px}.intro h2{font-size:25px;margin:0 0 5px}.intro p{color:var(--muted);margin:0}
-.card{background:var(--white);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);padding:22px;margin-bottom:20px}
-.card-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.card h3{font-size:16px;margin:0}.sub{font-size:12px;color:var(--muted)}
-.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:20px}.tab{border:1px solid var(--line);background:#fff;color:#536176;border-radius:9px;padding:9px 13px;cursor:pointer;font-weight:600;font-size:13px}.tab.active{background:#eaf0ff;color:var(--blue);border-color:#cbd9ff}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.field label{display:block;font-size:12px;font-weight:700;color:#536176;margin-bottom:6px}.field input,.field select{width:100%;height:42px;border:1px solid #dce3ed;border-radius:8px;padding:0 11px;background:#fff;color:var(--text);font:inherit;outline:none}.field input:focus,.field select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2864dc18}
-.actions{display:flex;gap:10px;margin-top:18px}.btn{border:0;border-radius:9px;padding:10px 17px;font-weight:700;cursor:pointer}.primary{background:var(--blue);color:#fff}.secondary{background:#eef2f7;color:#46556b}.btn:disabled{opacity:.55;cursor:wait}
-.notice{display:none;margin-top:14px;padding:10px 12px;border-radius:8px;font-size:13px}.notice.error{display:block;background:#fff0f0;color:#a62b2b}.notice.info{display:block;background:#eef5ff;color:#24539b}
-.stats-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:16px}.stat-tile{background:#f7f9fc;border:1px solid var(--line);border-radius:10px;padding:12px}.stat-tile span{display:block;color:var(--muted);font-size:11px}.stat-tile strong{font-size:22px}
-.chart-wrap{height:290px;position:relative}canvas{width:100%;height:100%;display:block}
-.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:700px}th{text-align:left;color:#748197;font-size:11px;text-transform:uppercase;letter-spacing:.05em;background:#f8fafd;padding:12px}td{padding:13px 12px;border-top:1px solid var(--line);font-size:13px}tbody tr:hover{background:#fafcff}.pill{display:inline-block;padding:4px 9px;border-radius:30px;background:#eaf7f1;color:var(--green);font-size:11px;font-weight:700}.empty{text-align:center;color:var(--muted);padding:35px 10px}
-footer{text-align:center;color:#8a96a8;font-size:12px;padding:10px}
-@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}header{align-items:flex-start;flex-direction:column}}
-@media(max-width:520px){main{padding:0 13px 30px}.card{padding:16px}.grid{grid-template-columns:1fr}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.intro h2{font-size:21px}}
+:root {
+	--navy: #14243a;
+	--blue: #2864dc;
+	--bg: #f4f7fb;
+	--text: #172338;
+	--muted: #718096;
+	--line: #e5eaf2;
+	--white: #fff;
+	--green: #16845b;
+	--shadow: 0 8px 28px rgba(22, 42, 75, .07)
+}
+
+* {
+	box-sizing: border-box
+}
+
+body {
+	margin: 0;
+	background: var(--bg);
+	color: var(--text);
+	font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI,
+		sans-serif
+}
+
+header {
+	background: linear-gradient(115deg, #14243a, #203e69);
+	color: #fff;
+	padding: 26px max(24px, calc(( 100% - 1240px)/2));
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 20px
+}
+
+.brand {
+	display: flex;
+	align-items: center;
+	gap: 13px
+}
+
+.logo {
+	width: 42px;
+	height: 42px;
+	border-radius: 12px;
+	background: #ffffff1c;
+	display: grid;
+	place-items: center;
+	font-size: 22px
+}
+
+.brand h1 {
+	font-size: 19px;
+	margin: 0
+}
+
+.brand p {
+	margin: 2px 0 0;
+	color: #c6d3e5;
+	font-size: 13px
+}
+
+.api-state {
+	font-size: 12px;
+	color: #d7e5f7;
+	background: #ffffff15;
+	border: 1px solid #ffffff30;
+	border-radius: 30px;
+	padding: 7px 12px
+}
+
+main {
+	max-width: 1240px;
+	margin: 28px auto;
+	padding: 0 22px 48px
+}
+
+.intro {
+	margin-bottom: 22px
+}
+
+.intro h2 {
+	font-size: 25px;
+	margin: 0 0 5px
+}
+
+.intro p {
+	color: var(--muted);
+	margin: 0
+}
+
+.card {
+	background: var(--white);
+	border: 1px solid var(--line);
+	border-radius: 15px;
+	box-shadow: var(--shadow);
+	padding: 22px;
+	margin-bottom: 20px
+}
+
+.card-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 18px
+}
+
+.card h3 {
+	font-size: 16px;
+	margin: 0
+}
+
+.sub {
+	font-size: 12px;
+	color: var(--muted)
+}
+
+.tabs {
+	display: flex;
+	gap: 7px;
+	flex-wrap: wrap;
+	margin-bottom: 20px
+}
+
+.tab {
+	border: 1px solid var(--line);
+	background: #fff;
+	color: #536176;
+	border-radius: 9px;
+	padding: 9px 13px;
+	cursor: pointer;
+	font-weight: 600;
+	font-size: 13px
+}
+
+.tab.active {
+	background: #eaf0ff;
+	color: var(--blue);
+	border-color: #cbd9ff
+}
+
+.grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 15px
+}
+
+.field label {
+	display: block;
+	font-size: 12px;
+	font-weight: 700;
+	color: #536176;
+	margin-bottom: 6px
+}
+
+.field input, .field select {
+	width: 100%;
+	height: 42px;
+	border: 1px solid #dce3ed;
+	border-radius: 8px;
+	padding: 0 11px;
+	background: #fff;
+	color: var(--text);
+	font: inherit;
+	outline: none
+}
+
+.field input:focus, .field select:focus {
+	border-color: var(--blue);
+	box-shadow: 0 0 0 3px #2864dc18
+}
+
+.actions {
+	display: flex;
+	gap: 10px;
+	margin-top: 18px
+}
+
+.btn {
+	border: 0;
+	border-radius: 9px;
+	padding: 10px 17px;
+	font-weight: 700;
+	cursor: pointer
+}
+
+.primary {
+	background: var(--blue);
+	color: #fff
+}
+
+.secondary {
+	background: #eef2f7;
+	color: #46556b
+}
+
+.btn:disabled {
+	opacity: .55;
+	cursor: wait
+}
+
+.notice {
+	display: none;
+	margin-top: 14px;
+	padding: 10px 12px;
+	border-radius: 8px;
+	font-size: 13px
+}
+
+.notice.error {
+	display: block;
+	background: #fff0f0;
+	color: #a62b2b
+}
+
+.notice.info {
+	display: block;
+	background: #eef5ff;
+	color: #24539b
+}
+
+.stats-grid {
+	display: grid;
+	grid-template-columns: repeat(5, minmax(0, 1fr));
+	gap: 10px;
+	margin-bottom: 16px
+}
+
+.stat-tile {
+	background: #f7f9fc;
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	padding: 12px
+}
+
+.stat-tile span {
+	display: block;
+	color: var(--muted);
+	font-size: 11px
+}
+
+.stat-tile strong {
+	font-size: 22px
+}
+
+.chart-wrap {
+	height: 290px;
+	position: relative
+}
+
+canvas {
+	width: 100%;
+	height: 100%;
+	display: block
+}
+
+.table-wrap {
+	overflow-x: auto
+}
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+	min-width: 700px
+}
+
+th {
+	text-align: left;
+	color: #748197;
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: .05em;
+	background: #f8fafd;
+	padding: 12px
+}
+
+td {
+	padding: 13px 12px;
+	border-top: 1px solid var(--line);
+	font-size: 13px
+}
+
+tbody tr:hover {
+	background: #fafcff
+}
+
+.pill {
+	display: inline-block;
+	padding: 4px 9px;
+	border-radius: 30px;
+	background: #eaf7f1;
+	color: var(--green);
+	font-size: 11px;
+	font-weight: 700
+}
+
+.empty {
+	text-align: center;
+	color: var(--muted);
+	padding: 35px 10px
+}
+
+footer {
+	text-align: center;
+	color: #8a96a8;
+	font-size: 12px;
+	padding: 10px
+}
+
+@media ( max-width :800px) {
+	.grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr))
+	}
+	.stats-grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr))
+	}
+	header {
+		align-items: flex-start;
+		flex-direction: column
+	}
+}
+
+@media ( max-width :520px) {
+	main {
+		padding: 0 13px 30px
+	}
+	.card {
+		padding: 16px
+	}
+	.grid {
+		grid-template-columns: 1fr
+	}
+	.stats-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr))
+	}
+	.intro h2 {
+		font-size: 21px
+	}
+}
 </style>
 </head>
 <body>
-<header>
- <div class="brand"><div class="logo">▦</div><div><h1>Répertoire des sociétés</h1><p>Recherche et analyse des entreprises</p></div></div>
- <div class="api-state" id="apiState">API : connexion en attente</div>
-</header>
-<main>
- <section class="intro"><h2>Tableau de bord</h2><p>Recherchez des sociétés et explorez leur répartition statistique.</p></section>
- <section class="card">
-  <div class="card-head"><h3>Recherche des sociétés</h3><span class="sub">Maximum 25 résultats</span></div>
-  <div class="tabs" role="tablist">
-   <button class="tab active" data-mode="regime">Régime législatif</button>
-   <button class="tab" data-mode="statut">Statut</button>
-   <button class="tab" data-mode="localisation">Localisation</button>
-   <button class="tab" data-mode="criteres">Recherche avancée</button>
-  </div>
-  <form id="searchForm">
-   <div id="fields" class="grid"></div>
-   <div class="actions"><button class="btn primary" id="searchBtn" type="submit">Rechercher</button><button class="btn secondary" id="resetBtn" type="button">Réinitialiser</button></div>
-   <div id="message" class="notice"></div>
-  </form>
- </section>
- <section class="card">
-  <div class="card-head"><h3>Statistiques des résultats</h3><span class="sub">Répartition des sociétés trouvées</span></div>
-  <div class="stats-grid" id="statTiles">
-   <div class="stat-tile"><span>Sociétés trouvées</span><strong id="total">0</strong></div>
-   <div class="stat-tile"><span>Régimes</span><strong id="countReg">0</strong></div>
-   <div class="stat-tile"><span>Statuts</span><strong id="countStat">0</strong></div>
-   <div class="stat-tile"><span>Villes</span><strong id="countVille">0</strong></div>
-   <div class="stat-tile"><span>Pays</span><strong id="countPays">0</strong></div>
-  </div>
-  <div class="chart-wrap"><canvas id="chart" aria-label="Diagramme en bâtons des statistiques" role="img"></canvas></div>
-  <p class="sub">Le graphique affiche les effectifs par catégorie pour les cinq dimensions demandées.</p>
- </section>
- <section class="card">
-  <div class="card-head"><h3>Liste des sociétés</h3><span class="sub" id="resultCount">0 société</span></div>
-  <div class="table-wrap"><table><thead><tr><th>Dénomination</th><th>N° société</th><th>N° entreprise</th><th>Statut</th><th>Régime législatif</th><th>Ville</th></tr></thead><tbody id="results"><tr><td colspan="6" class="empty">Lancez une recherche pour afficher les sociétés.</td></tr></tbody></table></div>
- </section>
- <footer>Répertoire des sociétés · Interface connectée à l'API locale</footer>
-</main>
-<script>
+	<header>
+		<div class="brand">
+			<div class="logo">▦</div>
+			<div>
+				<h1>Répertoire des sociétés</h1>
+				<p>Recherche et analyse des entreprises</p>
+			</div>
+		</div>
+		<div class="api-state" id="apiState">API : connexion en attente</div>
+	</header>
+	<main>
+		<section class="intro">
+			<h2>Tableau de bord</h2>
+			<p>Recherchez des sociétés et explorez leur répartition
+				statistique.</p>
+		</section>
+		<section class="card">
+			<div class="card-head">
+				<h3>Recherche des sociétés</h3>
+				<span class="sub">Maximum 25 résultats</span>
+			</div>
+			<div class="tabs" role="tablist">
+				<button class="tab active" data-mode="regime">Régime
+					législatif</button>
+				<button class="tab" data-mode="statut">Statut</button>
+				<button class="tab" data-mode="localisation">Localisation</button>
+				<button class="tab" data-mode="criteres">Recherche avancée</button>
+			</div>
+			<form id="searchForm">
+				<div id="fields" class="grid"></div>
+				<div class="actions">
+					<button class="btn primary" id="searchBtn" type="submit">Rechercher</button>
+					<button class="btn secondary" id="resetBtn" type="button">Réinitialiser</button>
+				</div>
+				<div id="message" class="notice"></div>
+			</form>
+		</section>
+		<section class="card">
+			<div class="card-head">
+				<h3>Statistiques des résultats</h3>
+				<span class="sub">Répartition des sociétés trouvées</span>
+			</div>
+			<div class="stats-grid" id="statTiles">
+				<div class="stat-tile">
+					<span>Sociétés trouvées</span><strong id="total">0</strong>
+				</div>
+				<div class="stat-tile">
+					<span>Régimes</span><strong id="countReg">0</strong>
+				</div>
+				<div class="stat-tile">
+					<span>Statuts</span><strong id="countStat">0</strong>
+				</div>
+				<div class="stat-tile">
+					<span>Villes</span><strong id="countVille">0</strong>
+				</div>
+				<div class="stat-tile">
+					<span>Pays</span><strong id="countPays">0</strong>
+				</div>
+			</div>
+			<div class="chart-wrap">
+				<canvas id="chart" aria-label="Diagramme en bâtons des statistiques"
+					role="img"></canvas>
+			</div>
+			<p class="sub">Le graphique affiche les effectifs par catégorie
+				pour les cinq dimensions demandées.</p>
+		</section>
+		<section class="card">
+			<div class="card-head">
+				<h3>Liste des sociétés</h3>
+				<span class="sub" id="resultCount">0 société</span>
+			</div>
+			<div class="table-wrap">
+				<table>
+					<thead>
+						<tr>
+							<th>Dénomination</th>
+							<th>N° société</th>
+							<th>N° entreprise</th>
+							<th>Statut</th>
+							<th>Régime législatif</th>
+							<th>Ville</th>
+						</tr>
+					</thead>
+					<tbody id="results">
+						<tr>
+							<td colspan="6" class="empty">Lancez une recherche pour
+								afficher les sociétés.</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</section>
+		<footer>Répertoire des sociétés · Interface connectée à l'API
+			locale</footer>
+	</main>
+	<script>
 const API_BASE = "http://localhost:8084/v1/api";
 const STAT_KEYS = ["REGIME_LEG","STAT","VILLE","PROVINCE","PAYS"];
 let currentMode = "regime", regimes = [], statuts = [], villes = [], lastCompanies = [];

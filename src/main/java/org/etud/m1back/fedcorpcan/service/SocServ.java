@@ -17,6 +17,7 @@ import java.util.TreeMap;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
+import org.etud.m1back.fedcorpcan.api.ResultatsStat;
 import org.etud.m1back.fedcorpcan.dao.RegLegDao;
 import org.etud.m1back.fedcorpcan.dao.SocDao;
 import org.etud.m1back.fedcorpcan.dao.StatSocDao;
@@ -29,7 +30,6 @@ import org.etud.m1back.fedcorpcan.util.ApiConvert;
 import org.etud.m1back.fedcorpcan.util.Consts;
 import org.etud.m1back.fedcorpcan.util.EnmTypePatchSociete;
 import org.etud.m1back.fedcorpcan.util.EnumStatistiques;
-import org.etud.m1back.fedcorpcan.util.ResultatsStat;
 import org.etud.m1back.fedcorpcan.util.SocCsv;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -38,6 +38,9 @@ import org.springframework.web.multipart.MultipartFile;
 import com.opencsv.bean.CsvToBean;
 import com.opencsv.bean.CsvToBeanBuilder;
 
+/**
+ * Services des societes
+ */
 @Service
 public class SocServ {
 	

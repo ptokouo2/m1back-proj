@@ -23,6 +23,9 @@ import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 
+/**
+ * Services web des statuts
+ */
 @RestController
 @RequestMapping("/statuts-soc")
 @Transactional

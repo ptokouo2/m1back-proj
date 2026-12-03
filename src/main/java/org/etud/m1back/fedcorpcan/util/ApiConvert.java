@@ -19,21 +19,66 @@ import org.etud.m1back.fedcorpcan.entities.EntSoc;
 import org.etud.m1back.fedcorpcan.entities.EntStatSoc;
 import org.etud.m1back.fedcorpcan.entities.EntVille;
 
+/**
+ * Classe utilitaire des converstions APIs <-> Entites
+ */
 public class ApiConvert {
 
+	/**
+	 * Convertisseur {@link RegLeg} vers {@link EntRegLeg}
+	 */
 	public static final Function<RegLeg, EntRegLeg> regLegConverter;
+	/**
+	 * Convertisseur {@link EntRegLeg} vers {@link RegLeg}
+	 */
 	public static final Function<EntRegLeg, RegLeg> regLegDEConverter;
+	/**
+	 * Convertisseur {@link StatSoc} vers {@link EntStatSoc}
+	 */
 	public static final Function<StatSoc, EntStatSoc> statSocConverter;
+	/**
+	 * Convertisseur {@link EntStatSoc} vers {@link StatSoc}
+	 */
 	public static final Function<EntStatSoc, StatSoc> statSocDEConverter;
+	/**
+	 * Convertisseur {@link Ville} vers {@link EntVille}
+	 */
 	public static final Function<Ville, EntVille> villeConverter;
+	/**
+	 * Convertisseur {@link EntVille} vers {@link Ville}
+	 */
 	public static final Function<EntVille, Ville> villeDEConverter;
+	/**
+	 * Convertisseur {@link Soc} vers {@link EntSoc}
+	 */
 	public static final Function<Soc, EntSoc> societeConverter;
+	/**
+	 * Convertisseur {@link EntSoc} vers {@link Soc}
+	 */
 	public static final Function<EntSoc, Soc> societeDEConverter;
+	/**
+	 * Convertisseur {@link SearchParamSociete} vers {@link EntSoc}
+	 */
 	public static final Function<SearchParamSociete, EntSoc> searchParamSocieteConverter;
+	/**
+	 * Convertisseur {@link SocCsv} vers {@link EntSoc}
+	 */
 	public static final Function<SocCsv, EntSoc> csvConverter;
+	/**
+	 * Convertisseur {@link t22617432} vers {@link EntSoc}
+	 */
 	public static final Function<PatchParamStatSoc, EntSoc> patchParamStatSocConverter;
+	/**
+	 * Convertisseur {@link PatchParamAdresse} vers {@link EntSoc}
+	 */
 	public static final Function<PatchParamAdresse, EntSoc> patchParamAdresseConverter;
+	/**
+	 * Convertisseur {@link PatchParamRegLeg} vers {@link EntSoc}
+	 */
 	public static final Function<PatchParamRegLeg, EntSoc> patchParamRegLegConverter;
+	/**
+	 * Convertisseur {@link PatchParamDescription} vers {@link EntSoc}
+	 */
 	public static final Function<PatchParamDescription, EntSoc> patchParamDescriptionConverter;
 
 	static {

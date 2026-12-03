@@ -9,6 +9,9 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
+/**
+ * Entite ville
+ */
 @Entity
 @Table(name = "tbl_addr_ville")
 public class EntVille {

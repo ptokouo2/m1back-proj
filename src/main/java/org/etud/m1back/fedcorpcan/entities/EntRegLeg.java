@@ -9,6 +9,9 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
+/**
+ * Entite regime legislatif
+ */
 @Entity
 @Table(name = "tbl_reg_leg")
 public class EntRegLeg {

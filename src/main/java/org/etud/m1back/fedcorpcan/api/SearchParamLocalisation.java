@@ -7,6 +7,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.validation.constraints.Size;
 
+/**
+ * Parametres d'appel du web service de recherche des societes par leur localisation
+ */
 public class SearchParamLocalisation {
 	
 	@Size(max = 150, message = "ville max: 150")

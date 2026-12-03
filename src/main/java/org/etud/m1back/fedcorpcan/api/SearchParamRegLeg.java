@@ -8,6 +8,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
+/**
+ * Parametres d'appel du web service de recherche des societes par leur regime legislatif
+ */
 public class SearchParamRegLeg {
 	
 	@Size(max = 150, message = "regime max: 150")

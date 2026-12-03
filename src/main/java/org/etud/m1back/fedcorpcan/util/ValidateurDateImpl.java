@@ -8,36 +8,42 @@ import org.apache.commons.lang3.StringUtils;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
-public class ValidatorDateImpl implements ConstraintValidator<ValidatorDate, String> {
+/**
+ * Implementation de la validation des dates
+ */
+public class ValidateurDateImpl implements ConstraintValidator<ValidateurDate, String> {
     
+	/**
+	 * Format de la date
+	 */
 	String format;
 	
-	boolean canBeNull, beforeToday, afterToday;
+	boolean peutEtreNulle, datePassee, dateFuture;
 
     @Override
-    public void initialize(ValidatorDate annotation) {
+    public void initialize(ValidateurDate annotation) {
     	
     	this.format = annotation.format();
     	
-    	this.canBeNull = annotation.canBeNull();
+    	this.peutEtreNulle = annotation.peutEtreNulle();
     	
-    	this.beforeToday = annotation.beforeToday();
+    	this.datePassee = annotation.datePassee();
     	
-    	this.afterToday = annotation.afterToday();
+    	this.dateFuture = annotation.dateFuture();
     }
 
     @Override
     public boolean isValid(String date, ConstraintValidatorContext constraintValidatorContext) {
     	
-    	if (canBeNull && StringUtils.isAllBlank(date)) { return true; }
+    	if (peutEtreNulle && StringUtils.isAllBlank(date)) { return true; }
     	
     	try { 
     			
     			LocalDate d = LocalDate.parse(date, DateTimeFormatter.ofPattern(this.format));
     			
-    			if (this.beforeToday && d.isAfter(LocalDate.now())) { return false; }
+    			if (this.datePassee && d.isAfter(LocalDate.now())) { return false; }
     			
-    			if (this.afterToday && d.isBefore(LocalDate.now())) { return false; }
+    			if (this.dateFuture && d.isBefore(LocalDate.now())) { return false; }
     		
     	} 
     	

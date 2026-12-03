@@ -12,6 +12,9 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
+/**
+ * Entite societe
+ */
 @Entity
 @Table(name = "tbl_soc")
 public class EntSoc {

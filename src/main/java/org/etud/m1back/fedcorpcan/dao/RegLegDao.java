@@ -8,6 +8,9 @@ import org.etud.m1back.fedcorpcan.entities.EntRegLeg;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
+/**
+ * DAO de manipulation des regimes legislatifs
+ */
 @Repository
 public class RegLegDao {
 

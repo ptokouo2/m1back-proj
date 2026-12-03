@@ -8,6 +8,9 @@ import org.etud.m1back.fedcorpcan.entities.EntVille;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
+/**
+ * DAO de manipulation des villes
+ */
 @Repository
 public class VilleDao {
 
